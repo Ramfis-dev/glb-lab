@@ -1,5 +1,5 @@
 import './style.css';
-import { OMEGAMON_DIMS, buildOmegamonPartsStub } from './builders/omegamonParts';
+import { buildOmegamonPartsStub } from './builders/omegamonParts';
 import { buildSphereModel } from './builders/sphere';
 import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
 import { loadGlbFromFile } from './glb/loader';
@@ -58,6 +58,9 @@ function bootstrap(): void {
   const btnToggleGrid = getRequiredElement<HTMLButtonElement>('btn-toggle-grid');
   const btnToggleWireframe = getRequiredElement<HTMLButtonElement>('btn-toggle-wireframe');
   const btnFocusHead = getRequiredElement<HTMLButtonElement>('btn-focus-head');
+  const btnHeadFront = getRequiredElement<HTMLButtonElement>('btn-head-front');
+  const btnHeadSide = getRequiredElement<HTMLButtonElement>('btn-head-side');
+  const btnHeadBack = getRequiredElement<HTMLButtonElement>('btn-head-back');
   const btnResetView = getRequiredElement<HTMLButtonElement>('btn-reset-view');
 
   const boundsSummary = getRequiredElement<HTMLDivElement>('bounds-summary');
@@ -278,16 +281,37 @@ function bootstrap(): void {
     btnToggleWireframe.setAttribute('aria-pressed', String(wireframeEnabled));
   });
 
-  btnFocusHead.addEventListener('click', () => {
+  const ensureOmegamonVisible = (): void => {
     if (activeSource === 'sphere') {
       showOmegamonStub();
     }
-    viewer.focusOnHead(OMEGAMON_DIMS.head.eyeY);
+  };
+
+  btnFocusHead.addEventListener('click', () => {
+    ensureOmegamonVisible();
+    const targetY = 1.80;
+    viewer.focusOnHead(targetY);
     setStatus(
-      `頭部フォーカス視点へ移動しました（targetY=${formatNumber(OMEGAMON_DIMS.head.eyeY)}）。`,
+      `頭部フォーカス視点へ移動しました（targetY=${formatNumber(targetY)}）。`,
       'neutral',
     );
   });
+
+  const bindHeadAngleButton = (
+    button: HTMLButtonElement,
+    angle: 'front' | 'side' | 'back',
+    label: string,
+  ): void => {
+    button.addEventListener('click', () => {
+      ensureOmegamonVisible();
+      viewer.setHeadView(angle, 1.80);
+      setStatus(`頭部 ${label} 視点へ移動しました。`, 'neutral');
+    });
+  };
+
+  bindHeadAngleButton(btnHeadFront, 'front', '正面');
+  bindHeadAngleButton(btnHeadSide, 'side', '側面');
+  bindHeadAngleButton(btnHeadBack, 'back', '背面');
 
   btnResetView.addEventListener('click', () => {
     viewer.resetView();

@@ -157,12 +157,39 @@ export class SceneViewer {
     this.controls.update();
   }
 
-  public focusOnHead(targetY = 1.77): void {
+  public focusOnHead(targetY = 1.80): void {
     const aspect = Math.max(this.camera.aspect, 0.5);
-    const baseDistance = 0.68;
+    const baseDistance = 0.72;
     const distance = aspect < 1 ? baseDistance / Math.max(aspect, 0.68) : baseDistance;
-    const target = new THREE.Vector3(0, targetY, 0.02);
-    const viewDir = new THREE.Vector3(0.36, 0.12, 0.925).normalize();
+    const target = new THREE.Vector3(0, targetY, 0.01);
+    const viewDir = new THREE.Vector3(0.36, 0.10, 0.927).normalize();
+
+    this.camera.near = 0.01;
+    this.camera.updateProjectionMatrix();
+    this.controls.minDistance = 0.16;
+    this.camera.position.copy(target).addScaledVector(viewDir, distance);
+    this.controls.target.copy(target);
+    this.controls.update();
+  }
+
+  public setHeadView(angle: 'front' | 'side' | 'back', targetY = 1.80): void {
+    const aspect = Math.max(this.camera.aspect, 0.5);
+    const baseDistance = 0.72;
+    const distance = aspect < 1 ? baseDistance / Math.max(aspect, 0.68) : baseDistance;
+
+    let target: THREE.Vector3;
+    let viewDir: THREE.Vector3;
+    if (angle === 'front') {
+      target = new THREE.Vector3(0, targetY, 0.01);
+      viewDir = new THREE.Vector3(0, 0.02, 1).normalize();
+    } else if (angle === 'side') {
+      // -X 側から +X を向き、+Z（顔前方）が画面右を向く側面ビュー（3面図 SIDE VIEW 準拠）
+      target = new THREE.Vector3(0, targetY, 0.0);
+      viewDir = new THREE.Vector3(-1, 0.02, 0).normalize();
+    } else {
+      target = new THREE.Vector3(0, targetY, -0.01);
+      viewDir = new THREE.Vector3(0, 0.03, -1).normalize();
+    }
 
     this.camera.near = 0.01;
     this.camera.updateProjectionMatrix();

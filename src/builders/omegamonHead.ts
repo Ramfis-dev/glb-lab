@@ -76,7 +76,7 @@ function pushOutwardQuad(
 }
 
 /**
- * X符号に応じて頂点座標を対称にミラーし、三角形巻き順を正方向に保つ。
+ * X符号に応じて頂点座標を対称にミラーする。
  */
 function mirrorX(p: Vec3Tuple, sign: 1 | -1): Vec3Tuple {
   return [p[0] * sign, p[1], p[2]];
@@ -178,7 +178,8 @@ function createLoftedDiamondHornGeometry(
 }
 
 /**
- * 兜の側面〜頬にかけて段差付きで広がる後頭部スカート（兜の錣）を生成する。
+ * 後頭部ドームから頭に沿う自然な傾斜を持ち、頬側を厚み付きで包み込む兜スカートを生成する。
+ * （過度なランプシェード広がり・正面から耳のように飛び出す細いシルエットを抑える）
  */
 function createKabutoSkirtGeometry(
   anchorY: number,
@@ -189,7 +190,7 @@ function createKabutoSkirtGeometry(
   domeRz: number,
 ): THREE.BufferGeometry {
   const segments = 32;
-  const maxTheta = THREE.MathUtils.degToRad(116);
+  const maxTheta = THREE.MathUtils.degToRad(108);
 
   const outerTop: Vec3Tuple[] = [];
   const outerMid: Vec3Tuple[] = [];
@@ -201,33 +202,33 @@ function createKabutoSkirtGeometry(
     const u = i / segments;
     const theta = THREE.MathUtils.lerp(-maxTheta, maxTheta, u);
     const absNorm = Math.abs(theta) / maxTheta; // 0 = rear (-Z), 1 = side-front cheek
-    const sideCurve = Math.pow(absNorm, 1.3);
+    const sideCurve = Math.pow(absNorm, 1.35);
 
     const sinT = Math.sin(theta);
     const cosT = Math.cos(theta);
 
-    // 上端：ドーム表面から一段（+0.005）張り出して段差をつける
-    const topWorldY = THREE.MathUtils.lerp(1.756, 1.762, sideCurve);
+    // 上端：ドーム表面から控えめに一段（+0.0045）張り出す
+    const topWorldY = THREE.MathUtils.lerp(1.746, 1.750, sideCurve);
     const topDy = (topWorldY - domeCenterY) / domeRy;
     const domeRingScale = Math.sqrt(Math.max(0.05, 1 - topDy * topDy));
-    const rxTop = domeRx * domeRingScale + 0.005;
+    const rxTop = domeRx * domeRingScale + 0.0045;
     const rzTop = domeRz * domeRingScale + 0.004;
 
-    // 中間・裾：外側へシャープにフレア（正面・側面・背面図の兜ライン）
-    const midWorldY = THREE.MathUtils.lerp(1.728, 1.724, sideCurve);
-    const hemWorldY = THREE.MathUtils.lerp(1.704, 1.692, sideCurve);
+    // 中間・裾：頭に沿う自然な傾斜、頬側はやや内側へ寄せて厚みを持たせる
+    const midWorldY = THREE.MathUtils.lerp(1.724, 1.716, sideCurve);
+    const hemWorldY = THREE.MathUtils.lerp(1.706, 1.686, sideCurve);
 
-    const rxMid = rxTop + THREE.MathUtils.lerp(0.015, 0.018, sideCurve);
-    const rzMid = rzTop + THREE.MathUtils.lerp(0.016, 0.012, sideCurve);
+    const rxMid = rxTop + THREE.MathUtils.lerp(0.008, 0.004, sideCurve);
+    const rzMid = rzTop + THREE.MathUtils.lerp(0.008, 0.005, sideCurve);
 
-    const rxHem = rxTop + THREE.MathUtils.lerp(0.028, 0.032, sideCurve);
-    const rzHem = rzTop + THREE.MathUtils.lerp(0.030, 0.016, sideCurve);
+    const rxHem = rxTop + THREE.MathUtils.lerp(0.013, 0.004, sideCurve);
+    const rzHem = rzTop + THREE.MathUtils.lerp(0.014, 0.006, sideCurve);
 
-    const thickness = 0.010;
+    const thickness = 0.014;
     const rxInnerHem = rxHem - thickness;
-    const rzInnerHem = rzHem - thickness;
-    const rxInnerTop = rxTop - 0.006;
-    const rzInnerTop = rzTop - 0.006;
+    const rzInnerHem = rzHem - thickness * 0.85;
+    const rxInnerTop = rxTop - 0.008;
+    const rzInnerTop = rzTop - 0.008;
 
     const topY = topWorldY - anchorY;
     const midY = midWorldY - anchorY;
@@ -240,7 +241,6 @@ function createKabutoSkirtGeometry(
     innerTop.push([sinT * rxInnerTop, topY - 0.003, domeCenterZ - cosT * rzInnerTop]);
   }
 
-  // 外殻シェルは滑らかな曲面法線、上下リム・前端面は鋭いハードエッジ法線に分離して結合する
   const smoothPos: number[] = [];
   const smoothNor: number[] = [];
   const flatPos: number[] = [];
@@ -249,8 +249,8 @@ function createKabutoSkirtGeometry(
     const t0 = THREE.MathUtils.lerp(-maxTheta, maxTheta, i / segments);
     const t1 = THREE.MathUtils.lerp(-maxTheta, maxTheta, (i + 1) / segments);
     const tm = (t0 + t1) * 0.5;
-    const n0 = new THREE.Vector3(Math.sin(t0), 0.18, -Math.cos(t0)).normalize();
-    const n1 = new THREE.Vector3(Math.sin(t1), 0.18, -Math.cos(t1)).normalize();
+    const n0 = new THREE.Vector3(Math.sin(t0), 0.16, -Math.cos(t0)).normalize();
+    const n1 = new THREE.Vector3(Math.sin(t1), 0.16, -Math.cos(t1)).normalize();
 
     const pushSmoothTri = (
       a: Vec3Tuple,
@@ -275,13 +275,11 @@ function createKabutoSkirtGeometry(
       }
     };
 
-    // 外面（滑らか法線）
     pushSmoothTri(outerTop[i], n0, outerTop[i + 1], n1, outerMid[i + 1], n1);
     pushSmoothTri(outerTop[i], n0, outerMid[i + 1], n1, outerMid[i], n0);
     pushSmoothTri(outerMid[i], n0, outerMid[i + 1], n1, outerHem[i + 1], n1);
     pushSmoothTri(outerMid[i], n0, outerHem[i + 1], n1, outerHem[i], n0);
 
-    // 内面・上下ステップ・ベベルリップ（ハードエッジ）
     const inDir: Vec3Tuple = [-Math.sin(tm), -0.15, Math.cos(tm)];
     const upRim: Vec3Tuple = [Math.sin(tm) * 0.4, 0.9, -Math.cos(tm) * 0.4];
     const downRim: Vec3Tuple = [Math.sin(tm) * 0.25, -0.95, -Math.cos(tm) * 0.25];
@@ -290,10 +288,10 @@ function createKabutoSkirtGeometry(
     pushOutwardQuad(flatPos, innerHem[i], innerHem[i + 1], innerTop[i + 1], innerTop[i], inDir);
   }
 
-  // 左右の前方端面キャップ
+  // 左右の厚みある頬端面キャップ
   const capEnds: Array<{ idx: number; out: Vec3Tuple }> = [
-    { idx: 0, out: [-0.25, -0.1, 0.96] },
-    { idx: segments, out: [0.25, -0.1, 0.96] },
+    { idx: 0, out: [-0.28, -0.08, 0.95] },
+    { idx: segments, out: [0.28, -0.08, 0.95] },
   ];
   for (const { idx, out } of capEnds) {
     pushOutwardQuad(flatPos, outerTop[idx], outerMid[idx], innerHem[idx], innerTop[idx], out);
@@ -319,140 +317,173 @@ function createKabutoSkirtGeometry(
 }
 
 /**
- * 額の中央リッジから V 字ひさし（眉間〜目尻）までを鋭角な面構成で生成する。
+ * 額の中央峰（バッジ凹凸なし・ツノ根元から一直線）と V 字ひさしを少ない大面で構築する。
  */
 function createBrowVisorGeometry(anchorY: number): THREE.BufferGeometry {
   const positions: number[] = [];
   const y = (wy: number): number => wy - anchorY;
 
-  const crownC: Vec3Tuple = [0, y(1.826), 0.066];
-  const crownM: Vec3Tuple = [0.046, y(1.816), 0.056];
-  const crownO: Vec3Tuple = [0.078, y(1.800), 0.040];
-  const temple: Vec3Tuple = [0.090, y(1.776), 0.032];
+  // 額上部（ドームとツノ根元へ滑らかに繋がる）
+  const topC: Vec3Tuple = [0, y(1.818), 0.084];
+  const topO: Vec3Tuple = [0.068, y(1.800), 0.036];
+  const templeBack: Vec3Tuple = [0.075, y(1.766), 0.018];
 
-  const ridgeC: Vec3Tuple = [0, y(1.786), 0.106];
-  const ridgeM: Vec3Tuple = [0.044, y(1.792), 0.086];
-  const ridgeO: Vec3Tuple = [0.078, y(1.794), 0.058];
+  // V字ひさし前縁（中央が下がり目に被さる鋭い騎士フェイス）
+  const browC: Vec3Tuple = [0, y(1.744), 0.124];
+  const browO: Vec3Tuple = [0.072, y(1.778), 0.056];
 
-  const browC: Vec3Tuple = [0, y(1.750), 0.130];
-  const browM: Vec3Tuple = [0.044, y(1.768), 0.106];
-  const browO: Vec3Tuple = [0.076, y(1.786), 0.074];
-
-  // 裏側の物理的な厚み（目元に深い影を作るリターン面）
-  const underC: Vec3Tuple = [0, y(1.747), 0.104];
-  const underM: Vec3Tuple = [0.042, y(1.763), 0.082];
-  const underO: Vec3Tuple = [0.070, y(1.776), 0.054];
-  const underT: Vec3Tuple = [0.082, y(1.768), 0.026];
+  // ひさし裏面リターン（目元アイソケットへ深い影を落とす）
+  const underC: Vec3Tuple = [0, y(1.742), 0.098];
+  const underO: Vec3Tuple = [0.068, y(1.772), 0.044];
+  const underT: Vec3Tuple = [0.072, y(1.762), 0.014];
 
   for (const sign of [1, -1] as const) {
-    const cC = crownC;
-    const cM = mirrorX(crownM, sign);
-    const cO = mirrorX(crownO, sign);
-    const tP = mirrorX(temple, sign);
-
-    const rC = ridgeC;
-    const rM = mirrorX(ridgeM, sign);
-    const rO = mirrorX(ridgeO, sign);
-
+    const tC = topC;
+    const tO = mirrorX(topO, sign);
+    const tB = mirrorX(templeBack, sign);
     const bC = browC;
-    const bM = mirrorX(browM, sign);
     const bO = mirrorX(browO, sign);
-
     const uC = underC;
-    const uM = mirrorX(underM, sign);
     const uO = mirrorX(underO, sign);
     const uT = mirrorX(underT, sign);
 
-    // 額の上面
-    pushOutwardQuad(positions, cC, cM, rM, rC, [sign * 0.25, 0.72, 0.65]);
-    pushOutwardQuad(positions, cM, cO, rO, rM, [sign * 0.62, 0.56, 0.55]);
-    pushOutwardTriangle(positions, cO, tP, rO, [sign * 0.85, 0.4, 0.35]);
+    // 大面構成の前面（中央稜線から左右へスパッと落ちる2面）
+    pushOutwardQuad(positions, tC, tO, bO, bC, [sign * 0.45, 0.35, 0.82]);
+    // 側頭部つなぎ面
+    pushOutwardTriangle(positions, tO, tB, bO, [sign * 0.92, 0.25, 0.3]);
 
-    // 額の下段（中央峰から V 字ひさし先端へ鋭くせり出す）
-    pushOutwardQuad(positions, rC, rM, bM, bC, [sign * 0.22, 0.28, 0.93]);
-    pushOutwardQuad(positions, rM, rO, bO, bM, [sign * 0.62, 0.25, 0.74]);
-    pushOutwardTriangle(positions, rO, tP, bO, [sign * 0.85, 0.22, 0.48]);
+    // ひさし裏面
+    pushOutwardQuad(positions, bC, bO, uO, uC, [sign * 0.28, -0.92, -0.25]);
+    pushOutwardQuad(positions, bO, tB, uT, uO, [sign * 0.55, -0.80, -0.20]);
 
-    // 目の上へ落ちるひさし裏面
-    pushOutwardQuad(positions, bC, bM, uM, uC, [sign * 0.15, -0.92, -0.35]);
-    pushOutwardQuad(positions, bM, bO, uO, uM, [sign * 0.35, -0.88, -0.28]);
-    pushOutwardQuad(positions, bO, tP, uT, uO, [sign * 0.58, -0.78, -0.22]);
-
-    // こめかみ側の端面シール
-    pushOutwardTriangle(positions, cO, tP, uT, [sign * 0.95, 0.1, 0.2]);
-    pushOutwardTriangle(positions, uT, uO, cO, [sign * 0.9, 0.0, -0.4]);
+    // 側端クローズ
+    pushOutwardTriangle(positions, tO, tB, uT, [sign * 0.95, 0.0, -0.2]);
+    pushOutwardTriangle(positions, tO, uT, uO, [sign * 0.90, 0.05, 0.3]);
   }
 
   return finalizeFacetedGeometry(positions);
 }
 
 /**
- * 頬骨ライン〜鼻梁にかけての鋭角な上部マスク装甲を生成する。
+ * 太めの艶消し黒アイソケットを、顔の前後曲面へ沿う湾曲バイザーとして構築する。
+ * 白いV字ひさし・頬骨に収まり、目元の上下左右をぐるっと囲む。
+ */
+function createEyeSocketBandGeometry(anchorY: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const y = (wy: number): number => wy - anchorY;
+  const cols = 12;
+  const halfW = 0.068;
+
+  const frontTop: Vec3Tuple[] = [];
+  const frontBot: Vec3Tuple[] = [];
+  const backTop: Vec3Tuple[] = [];
+  const backBot: Vec3Tuple[] = [];
+
+  for (let i = 0; i <= cols; i += 1) {
+    const t = i / cols;
+    const x = THREE.MathUtils.lerp(-halfW, halfW, t);
+    const a = Math.abs(x) / halfW; // 0 = nose bridge, 1 = outer temple
+
+    const zFront = THREE.MathUtils.lerp(0.095, 0.048, a * a * 0.85 + a * 0.15);
+    const zBack = 0.022;
+    const yTop = THREE.MathUtils.lerp(1.756, 1.784, a);
+    const yBot = THREE.MathUtils.lerp(1.730, 1.744, a);
+
+    frontTop.push([x, y(yTop), zFront]);
+    frontBot.push([x, y(yBot), zFront - 0.004]);
+    backTop.push([x, y(yTop), zBack]);
+    backBot.push([x, y(yBot), zBack]);
+  }
+
+  for (let i = 0; i < cols; i += 1) {
+    const xm = (frontTop[i][0] + frontTop[i + 1][0]) * 0.5;
+    const outFront: Vec3Tuple = [xm * 6, 0, 1];
+    pushOutwardQuad(positions, frontTop[i], frontTop[i + 1], frontBot[i + 1], frontBot[i], outFront);
+    pushOutwardQuad(positions, backTop[i], backTop[i + 1], frontTop[i + 1], frontTop[i], [0, 1, 0]);
+    pushOutwardQuad(positions, frontBot[i], frontBot[i + 1], backBot[i + 1], backBot[i], [0, -1, 0]);
+  }
+
+  pushOutwardQuad(positions, backTop[0], frontTop[0], frontBot[0], backBot[0], [-1, 0, 0]);
+  pushOutwardQuad(positions, frontTop[cols], backTop[cols], backBot[cols], frontBot[cols], [1, 0, 0]);
+
+  return finalizeFacetedGeometry(positions);
+}
+
+/**
+ * 頬骨ライン〜鼻梁にかけての大面構成上部マスク装甲を生成する。
  */
 function createUpperMuzzleGeometry(anchorY: number): THREE.BufferGeometry {
   const positions: number[] = [];
   const y = (wy: number): number => wy - anchorY;
 
-  const noseTop: Vec3Tuple = [0, y(1.745), 0.106];
-  const nosePeak: Vec3Tuple = [0, y(1.729), 0.123];
-  const noseLow: Vec3Tuple = [0, y(1.718), 0.108];
+  const noseTop: Vec3Tuple = [0, y(1.736), 0.112];
+  const nosePeak: Vec3Tuple = [0, y(1.720), 0.116];
+  const noseBack: Vec3Tuple = [0, y(1.714), 0.092];
 
-  const cheekTopM: Vec3Tuple = [0.044, y(1.740), 0.090];
-  const cheekPeakM: Vec3Tuple = [0.046, y(1.736), 0.104];
-  const cheekLowM: Vec3Tuple = [0.046, y(1.722), 0.096];
-
-  const cheekTopO: Vec3Tuple = [0.072, y(1.748), 0.068];
-  const cheekPeakO: Vec3Tuple = [0.074, y(1.740), 0.076];
-  const cheekLowO: Vec3Tuple = [0.072, y(1.718), 0.068];
-
-  const sideTop: Vec3Tuple = [0.088, y(1.748), 0.036];
-  const sideLow: Vec3Tuple = [0.084, y(1.714), 0.032];
-
-  const backLowM: Vec3Tuple = [0.042, y(1.716), 0.072];
+  const cheekTop: Vec3Tuple = [0.068, y(1.744), 0.056];
+  const cheekLow: Vec3Tuple = [0.066, y(1.718), 0.052];
+  const cheekBack: Vec3Tuple = [0.072, y(1.736), 0.022];
 
   for (const sign of [1, -1] as const) {
     const nT = noseTop;
     const nP = nosePeak;
-    const nL = noseLow;
-    const cTM = mirrorX(cheekTopM, sign);
-    const cPM = mirrorX(cheekPeakM, sign);
-    const cLM = mirrorX(cheekLowM, sign);
-    const cTO = mirrorX(cheekTopO, sign);
-    const cPO = mirrorX(cheekPeakO, sign);
-    const cLO = mirrorX(cheekLowO, sign);
-    const sT = mirrorX(sideTop, sign);
-    const sL = mirrorX(sideLow, sign);
-    const bLM = mirrorX(backLowM, sign);
+    const nB = noseBack;
+    const cT = mirrorX(cheekTop, sign);
+    const cL = mirrorX(cheekLow, sign);
+    const cB = mirrorX(cheekBack, sign);
 
-    // 目の下を囲む斜面
-    pushOutwardQuad(positions, nT, cTM, cPM, nP, [sign * 0.25, 0.55, 0.78]);
-    pushOutwardQuad(positions, cTM, cTO, cPO, cPM, [sign * 0.62, 0.5, 0.6]);
-    pushOutwardTriangle(positions, cTO, sT, cPO, [sign * 0.88, 0.4, 0.25]);
+    // 目の下をシャープに切る大面
+    pushOutwardQuad(positions, nT, cT, cL, nP, [sign * 0.42, 0.05, 0.90]);
+    pushOutwardTriangle(positions, cT, cB, cL, [sign * 0.94, 0.0, 0.34]);
 
-    // 頬骨から顎側へのシャープな下向き斜面
-    pushOutwardQuad(positions, nP, cPM, cLM, nL, [sign * 0.28, -0.35, 0.88]);
-    pushOutwardQuad(positions, cPM, cPO, cLO, cLM, [sign * 0.68, -0.32, 0.66]);
-    pushOutwardQuad(positions, cPO, sT, sL, cLO, [sign * 0.92, -0.25, 0.3]);
-
-    // 下面リターン
-    pushOutwardQuad(positions, nL, cLM, bLM, nT, [sign * 0.12, -0.95, 0.1]);
+    // 下面（口元が一段奥へ引っ込む段差）
+    pushOutwardQuad(positions, nP, cL, cB, nB, [sign * 0.25, -0.94, 0.12]);
+    // 上面（黒いアイソケット側へ折り返す）
+    pushOutwardQuad(positions, nB, cB, cT, nT, [sign * 0.15, 0.92, -0.25]);
   }
 
   return finalizeFacetedGeometry(positions);
 }
 
 /**
- * マスク上段から垂れる左右の牙プレートを生成する。
+ * 顎ガード上側で一段奥へ引っ込む口元プレート（2層構造の下層）を生成する。
+ */
+function createMouthRecessGeometry(anchorY: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const y = (wy: number): number => wy - anchorY;
+
+  const topC: Vec3Tuple = [0, y(1.720), 0.096];
+  const botC: Vec3Tuple = [0, y(1.690), 0.094];
+  const topO: Vec3Tuple = [0.058, y(1.724), 0.048];
+  const botO: Vec3Tuple = [0.056, y(1.694), 0.044];
+  const backO: Vec3Tuple = [0.062, y(1.706), 0.018];
+
+  for (const sign of [1, -1] as const) {
+    const tC = topC;
+    const bC = botC;
+    const tO = mirrorX(topO, sign);
+    const bO = mirrorX(botO, sign);
+    const kO = mirrorX(backO, sign);
+
+    pushOutwardQuad(positions, tC, tO, bO, bC, [sign * 0.45, 0.05, 0.89]);
+    pushOutwardTriangle(positions, tO, kO, bO, [sign * 0.94, 0.0, 0.34]);
+  }
+
+  return finalizeFacetedGeometry(positions);
+}
+
+/**
+ * マスク上段から垂れる小さな白い牙プレートを生成する。
  */
 function createFangGeometry(sign: 1 | -1, anchorY: number): THREE.BufferGeometry {
   const positions: number[] = [];
   const y = (wy: number): number => wy - anchorY;
 
-  const innerTop: Vec3Tuple = mirrorX([0.028, y(1.730), 0.101], sign);
-  const outerTop: Vec3Tuple = mirrorX([0.044, y(1.732), 0.092], sign);
-  const backInner: Vec3Tuple = mirrorX([0.029, y(1.730), 0.085], sign);
-  const backOuter: Vec3Tuple = mirrorX([0.043, y(1.732), 0.078], sign);
-  const tip: Vec3Tuple = mirrorX([0.037, y(1.706), 0.099], sign);
+  const innerTop: Vec3Tuple = mirrorX([0.024, y(1.722), 0.097], sign);
+  const outerTop: Vec3Tuple = mirrorX([0.038, y(1.726), 0.088], sign);
+  const backInner: Vec3Tuple = mirrorX([0.025, y(1.722), 0.082], sign);
+  const backOuter: Vec3Tuple = mirrorX([0.037, y(1.726), 0.075], sign);
+  const tip: Vec3Tuple = mirrorX([0.032, y(1.700), 0.095], sign);
 
   pushOutwardTriangle(positions, innerTop, outerTop, tip, [sign * 0.35, -0.1, 0.93]);
   pushOutwardTriangle(positions, outerTop, backOuter, tip, [sign * 0.94, -0.12, 0.32]);
@@ -464,62 +495,62 @@ function createFangGeometry(sign: 1 | -1, anchorY: number): THREE.BufferGeometry
 }
 
 /**
- * 中央に細い縦スリットを設けた顎ガード（チンガード）の片側パーツを生成する。
+ * 中央縦スリットを完全に廃止し、中央稜線のみでシャープにすぼむ一体型V字顎ガードを生成する。
  */
-function createChinGuardHalfGeometry(
-  sign: 1 | -1,
+function createUnifiedChinGuardGeometry(
   anchorY: number,
-  chinY: number,
+  chinTipY: number,
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   const y = (wy: number): number => wy - anchorY;
 
-  const slitX = 0.0022;
+  // 中央稜線（左右共通の単一頂点列：スリットなし）
+  const cTop: Vec3Tuple = [0, y(1.696), 0.104];
+  const cMid: Vec3Tuple = [0, y(1.674), 0.110];
+  const cTip: Vec3Tuple = [0, y(chinTipY), 0.102];
 
-  // 外側前面（顎先 chinY = 1.680 へすぼむシャープな面）
-  const slitTop: Vec3Tuple = mirrorX([slitX, y(1.718), 0.104], sign);
-  const slitMid: Vec3Tuple = mirrorX([slitX, y(1.698), 0.114], sign);
-  const slitBot: Vec3Tuple = mirrorX([slitX, y(chinY), 0.108], sign);
+  // 内側リップ（口元凹面との段差）
+  const inTopC: Vec3Tuple = [0, y(1.693), 0.088];
+  const inBotC: Vec3Tuple = [0, y(chinTipY + 0.008), 0.068];
 
-  const cheekFront: Vec3Tuple = mirrorX([0.044, y(1.722), 0.090], sign);
-  const jawCorner: Vec3Tuple = mirrorX([0.048, y(1.698), 0.086], sign);
-  const cheekSideTop: Vec3Tuple = mirrorX([0.074, y(1.732), 0.056], sign);
-  const cheekSideLow: Vec3Tuple = mirrorX([0.070, y(1.704), 0.046], sign);
-  const earRearTop: Vec3Tuple = mirrorX([0.084, y(1.738), 0.028], sign);
-  const earRearLow: Vec3Tuple = mirrorX([0.078, y(1.710), 0.022], sign);
+  // 側面の顎ライン（スッと縦に伸びた騎士フェイス）
+  const sideTop: Vec3Tuple = [0.060, y(1.716), 0.052];
+  const sideMid: Vec3Tuple = [0.056, y(1.692), 0.046];
+  const rearTop: Vec3Tuple = [0.070, y(1.724), 0.020];
+  const rearLow: Vec3Tuple = [0.062, y(1.688), 0.018];
+  const inSide: Vec3Tuple = [0.052, y(1.712), 0.042];
+  const inRear: Vec3Tuple = [0.056, y(1.696), 0.016];
 
-  // 内側バック厚み（スリットに奥行きを出す）
-  const inSlitTop: Vec3Tuple = mirrorX([slitX, y(1.716), 0.088], sign);
-  const inSlitBot: Vec3Tuple = mirrorX([slitX, y(chinY + 0.003), 0.086], sign);
-  const inCheek: Vec3Tuple = mirrorX([0.062, y(1.724), 0.044], sign);
-  const inEar: Vec3Tuple = mirrorX([0.070, y(1.712), 0.018], sign);
+  for (const sign of [1, -1] as const) {
+    const sT = mirrorX(sideTop, sign);
+    const sM = mirrorX(sideMid, sign);
+    const rT = mirrorX(rearTop, sign);
+    const rL = mirrorX(rearLow, sign);
+    const iS = mirrorX(inSide, sign);
+    const iR = mirrorX(inRear, sign);
 
-  // 前面・側面
-  pushOutwardQuad(positions, slitTop, cheekFront, jawCorner, slitMid, [sign * 0.25, 0.05, 0.96]);
-  pushOutwardTriangle(positions, slitMid, jawCorner, slitBot, [sign * 0.3, -0.35, 0.88]);
-  pushOutwardQuad(positions, cheekFront, cheekSideTop, cheekSideLow, jawCorner, [sign * 0.78, -0.1, 0.62]);
-  pushOutwardTriangle(positions, jawCorner, cheekSideLow, slitBot, [sign * 0.55, -0.62, 0.56]);
-  pushOutwardQuad(positions, cheekSideTop, earRearTop, earRearLow, cheekSideLow, [sign * 0.96, -0.08, 0.26]);
+    // 前面の大面（中央稜線から左右の頬へ鋭く流れる）
+    pushOutwardQuad(positions, cTop, sT, sM, cMid, [sign * 0.45, -0.05, 0.89]);
+    pushOutwardTriangle(positions, cMid, sM, cTip, [sign * 0.42, -0.45, 0.78]);
+    // 側面
+    pushOutwardQuad(positions, sT, rT, rL, sM, [sign * 0.96, -0.05, 0.25]);
 
-  // 上端リップ（口元スリット）
-  pushOutwardQuad(positions, inSlitTop, inCheek, cheekSideTop, cheekFront, [sign * 0.2, 0.95, 0.2]);
-  pushOutwardTriangle(positions, inSlitTop, cheekFront, slitTop, [sign * 0.1, 0.96, 0.25]);
-  pushOutwardQuad(positions, inCheek, inEar, earRearTop, cheekSideTop, [sign * 0.55, 0.82, 0.1]);
+    // 上端段差リップ（口元からの立ち上がり）
+    pushOutwardQuad(positions, inTopC, iS, sT, cTop, [sign * 0.2, 0.96, 0.18]);
+    pushOutwardQuad(positions, iS, iR, rT, sT, [sign * 0.65, 0.75, 0.12]);
 
-  // 中央縦スリット断面（内側へ向く面）
-  pushOutwardQuad(positions, slitTop, slitMid, inSlitBot, inSlitTop, [-sign, 0, 0.15]);
-  pushOutwardTriangle(positions, slitMid, slitBot, inSlitBot, [-sign, -0.1, 0.15]);
-
-  // 下部顎裏
-  pushOutwardQuad(positions, slitBot, cheekSideLow, inCheek, inSlitBot, [sign * 0.35, -0.92, -0.18]);
-  pushOutwardQuad(positions, cheekSideLow, earRearLow, inEar, inCheek, [sign * 0.65, -0.74, -0.15]);
-  pushOutwardTriangle(positions, earRearTop, inEar, earRearLow, [sign * 0.15, -0.1, -0.98]);
+    // 顎裏面
+    pushOutwardQuad(positions, cTip, sM, iR, inBotC, [sign * 0.3, -0.92, -0.22]);
+    pushOutwardTriangle(positions, sM, rL, iR, [sign * 0.62, -0.76, -0.18]);
+    pushOutwardTriangle(positions, rT, iR, rL, [sign * 0.15, -0.1, -0.98]);
+  }
 
   return finalizeFacetedGeometry(positions);
 }
 
 /**
- * 4面図準拠の青い稲妻マークを、ヘルメット側頭部の滑らかなドーム面へ密着するよう ExtrudeGeometry で生成する。
+ * 金ツノの下・兜スカートのすぐ上に配置する、太さのあるくっきりしたZ字の青い稲妻マークを生成する。
+ * 先端は正面アングルからもわずかに覗く位置まで前方へ伸ばし、ドーム〜側頭部の表面へ密着させる。
  */
 function createConformedLightningGeometry(
   sign: 1 | -1,
@@ -530,18 +561,19 @@ function createConformedLightningGeometry(
   domeRy: number,
   domeRz: number,
 ): THREE.BufferGeometry {
-  // 2D座標系: x = +Z方向（前方が正）, y = worldY（兜スカート段差の上側に収め、破断を防ぐ）
+  // 2D座標系: x = +Z方向（前方が正）, y = worldY
+  // 兜スカート(y~1.748)のすぐ上・金ツノ(y~1.814)の下にくっきり収まる太めのZ字稲妻
   const shape = new THREE.Shape();
-  shape.moveTo(0.056, 1.787); // 前側上端（眉尻〜こめかみ寄り）
-  shape.lineTo(0.012, 1.778); // 上側折り返し
-  shape.lineTo(0.025, 1.773); // 中段前角
-  shape.lineTo(-0.044, 1.763); // 後方下先端（シャープに尖る）
-  shape.lineTo(-0.002, 1.773); // 下側折り返し
-  shape.lineTo(-0.018, 1.779); // 中段後角
+  shape.moveTo(0.056, 1.785); // 前側上端（正面からもわずかに覗く）
+  shape.lineTo(0.002, 1.778); // 上段折り返し内側
+  shape.lineTo(0.020, 1.770); // 中段前角（しっかりした太さ）
+  shape.lineTo(-0.044, 1.756); // 後方下先端
+  shape.lineTo(0.008, 1.766); // 下段折り返し内側
+  shape.lineTo(-0.012, 1.775); // 中段後角（しっかりした太さ）
   shape.closePath();
 
-  const extrudeDepth = 0.004;
-  const bevelThickness = 0.0008;
+  const extrudeDepth = 0.0052;
+  const bevelThickness = 0.0009;
   const geom = new THREE.ExtrudeGeometry(shape, {
     depth: extrudeDepth,
     bevelEnabled: true,
@@ -555,16 +587,22 @@ function createConformedLightningGeometry(
   for (let i = 0; i < pos.count; i += 1) {
     const zWorld = pos.getX(i);
     const yWorld = pos.getY(i);
-    const layerOffset = pos.getZ(i); // [-bevelThickness, extrudeDepth + bevelThickness]
+    const layerOffset = pos.getZ(i);
 
-    // ヘルメット側面の楕円面 X 座標を計算
     const ny = (yWorld - domeCenterY) / domeRy;
     const nz = (zWorld - domeCenterZ) / domeRz;
-    const radSq = Math.max(0.08, 1 - ny * ny - nz * nz);
+    const radSq = Math.max(0.10, 1 - ny * ny - nz * nz);
     const domeSurfaceX = domeRx * Math.sqrt(radSq);
 
-    // 装甲へ少し埋め込み（-0.0012）、外側へ薄く張り出させる
-    const xLocal = sign * (domeSurfaceX - 0.0012 + layerOffset);
+    // 側頭部〜眉尻付近(z > 0.018)では額プレート外縁より確実に外側へ出し、破断・埋没を防ぐ
+    let surfaceX = domeSurfaceX;
+    if (zWorld > 0.018) {
+      const frontT = THREE.MathUtils.clamp((zWorld - 0.018) / 0.038, 0, 1);
+      const templeX = THREE.MathUtils.lerp(0.075, 0.073, frontT);
+      surfaceX = Math.max(domeSurfaceX, templeX);
+    }
+
+    const xLocal = sign * (surfaceX - 0.001 + layerOffset);
     pos.setXYZ(i, xLocal, yWorld - anchorY, zWorld);
   }
 
@@ -588,7 +626,7 @@ function createConformedLightningGeometry(
 }
 
 /**
- * 5点尖り形状の鋭いアイプレート（白目・虹彩・瞳・ハイライト）を生成する。
+ * 鋭い多角形アイプレート（黒フチ・白目・虹彩・瞳・ハイライト）を生成する。
  */
 function createEyePlateGeometry(
   points: Array<[number, number]>,
@@ -605,8 +643,8 @@ function createEyePlateGeometry(
   return new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: bevel,
-    bevelThickness: bevel ? 0.0008 : 0,
-    bevelSize: bevel ? 0.0007 : 0,
+    bevelThickness: bevel ? 0.0007 : 0,
+    bevelSize: bevel ? 0.0006 : 0,
     bevelSegments: bevel ? 1 : 0,
   });
 }
@@ -619,85 +657,110 @@ function buildEyeAssembly(
 ): THREE.Group {
   const eyeGroup = new THREE.Group();
   eyeGroup.name = `Head${side}EyeGroup`;
-  eyeGroup.position.set(sign * 0.036, 1.753 - anchorY, 0.088);
-  eyeGroup.rotation.set(0.05, sign * 0.42, 0);
+  eyeGroup.position.set(sign * 0.032, 1.752 - anchorY, 0.085);
+  eyeGroup.rotation.set(0.04, sign * 0.42, 0);
 
-  // 白目（5角形の鋭い目元、眉間側は下へ・目尻側は斜め上へ吊り上がる）
+  // 太めの黒いアイソケット縁（上下左右をぐるっと囲む艶消し黒フレーム）
+  const framePts: Array<[number, number]> =
+    sign === 1
+      ? [
+          [-0.025, -0.007],
+          [-0.020, 0.011],
+          [0.026, 0.019],
+          [0.028, 0.005],
+          [0.005, -0.015],
+        ]
+      : [
+          [0.025, -0.007],
+          [0.020, 0.011],
+          [-0.026, 0.019],
+          [-0.028, 0.005],
+          [-0.005, -0.015],
+        ];
+  addMesh(
+    eyeGroup,
+    `Head${side}EyeFrameMesh`,
+    createEyePlateGeometry(framePts, 0.0045, false),
+    materials.armor_eye_dark,
+    [0, 0, -0.0045],
+  );
+
+  // 白目（やや大きめ、鋭角5角形）
   const scleraPts: Array<[number, number]> =
     sign === 1
       ? [
-          [-0.021, -0.006],
-          [-0.015, 0.007],
-          [0.020, 0.014],
-          [0.023, 0.004],
-          [0.003, -0.011],
+          [-0.0185, -0.005],
+          [-0.014, 0.0065],
+          [0.018, 0.0135],
+          [0.020, 0.0035],
+          [0.0035, -0.010],
         ]
       : [
-          [0.021, -0.006],
-          [0.015, 0.007],
-          [-0.020, 0.014],
-          [-0.023, 0.004],
-          [-0.003, -0.011],
+          [0.0185, -0.005],
+          [0.014, 0.0065],
+          [-0.018, 0.0135],
+          [-0.020, 0.0035],
+          [-0.0035, -0.010],
         ];
   addMesh(
     eyeGroup,
     `Head${side}EyeWhiteMesh`,
-    createEyePlateGeometry(scleraPts, 0.0038, true),
+    createEyePlateGeometry(scleraPts, 0.0036, true),
     materials.armor_eye_white,
-    [0, 0, -0.002],
+    [0, 0, -0.0012],
   );
 
-  // 虹彩（鋭角多角形ブルー）
+  // 虹彩（大きめの鋭角ブルー）
   const irisX = -sign * 0.001;
   const irisPts: Array<[number, number]> = [
-    [irisX - 0.009, 0.0015],
-    [irisX - 0.006, 0.0085],
-    [irisX + 0.006, 0.0085],
-    [irisX + 0.009, 0.0015],
-    [irisX + 0.0062, -0.007],
-    [irisX - 0.0062, -0.007],
+    [irisX - 0.0095, 0.001],
+    [irisX - 0.0065, 0.0085],
+    [irisX + 0.0065, 0.0085],
+    [irisX + 0.0095, 0.001],
+    [irisX + 0.0065, -0.0072],
+    [irisX - 0.0065, -0.0072],
   ];
   addMesh(
     eyeGroup,
     `Head${side}EyeIrisMesh`,
     createEyePlateGeometry(irisPts, 0.0014, false),
     materials.armor_eye_iris,
-    [0, -0.0005, 0.0024],
+    [0, -0.0005, 0.0028],
   );
 
   // 瞳（艶消し黒の縦ひし形）
   const pupilPts: Array<[number, number]> = [
-    [irisX, 0.0058],
-    [irisX + 0.004, 0.0005],
-    [irisX, -0.0048],
-    [irisX - 0.004, 0.0005],
+    [irisX, 0.0060],
+    [irisX + 0.0044, 0.0004],
+    [irisX, -0.0050],
+    [irisX - 0.0044, 0.0004],
   ];
   addMesh(
     eyeGroup,
     `Head${side}EyePupilMesh`,
-    createEyePlateGeometry(pupilPts, 0.0010, false),
+    createEyePlateGeometry(pupilPts, 0.001, false),
     materials.armor_eye_dark,
-    [0, -0.0005, 0.0036],
+    [0, -0.0005, 0.004],
   );
 
   // 小さなハイライト
-  const hlGeom = new THREE.BoxGeometry(0.0034, 0.0030, 0.0009);
+  const hlGeom = new THREE.BoxGeometry(0.0036, 0.0032, 0.0009);
   addMesh(
     eyeGroup,
     `Head${side}EyeHighlightMesh`,
     hlGeom,
     materials.armor_eye_white,
-    [irisX + sign * 0.0032, 0.0038, 0.0045],
+    [irisX + sign * 0.0034, 0.0038, 0.0049],
   );
 
   return eyeGroup;
 }
 
 /**
- * 4面図準拠のオメガモン頭部＋首元（黒ビニールテープ巻き風）を構築する。
+ * 3面図準拠のオメガモン頭部＋首元（第2段-1b リファイン版）。
  * - +Z 前方
- * - 中央ツノ先端 worldY = dims.head.hornCenterTipY (2.000)
- * - 左右ツノ先端 worldY = dims.head.hornSideTipY (1.950), 先端間隔 = dims.head.hornSideSpanX (0.300)
+ * - 縦にスッと伸びた騎士顔（全高 y=1.652..1.846、中央ツノ先端 worldY = 2.000 厳密一致）
+ * - 負スケール不使用、armor_* マテリアル命名規則維持
  */
 export function buildOmegamonHead(
   dims: OmegamonHeadDims,
@@ -705,6 +768,7 @@ export function buildOmegamonHead(
 ): THREE.Group {
   const { head, neck } = dims;
   const anchorY = neck.y;
+  const y = (wy: number): number => wy - anchorY;
 
   const group = new THREE.Group();
   group.name = 'HeadGroup';
@@ -717,51 +781,51 @@ export function buildOmegamonHead(
 
   // --- 1. 首元（黒ビニールテープ巻き風・5段リング） ---
   const neckCoreGeom = new THREE.CylinderGeometry(
-    neck.radius * 0.84,
-    neck.radius * 0.94,
+    neck.radius * 0.80,
+    neck.radius * 0.90,
     0.118,
     20,
   );
-  neckCoreGeom.scale(0.92, 1, 1.04);
+  neckCoreGeom.scale(0.90, 1, 1.02);
   addMesh(
     group,
     'HeadNeckCoreMesh',
     neckCoreGeom,
     materials.armor_black_tape,
-    [0, 1.650 - anchorY, -0.010],
+    [0, y(1.646), -0.012],
     [0.08, 0, 0],
   );
 
-  const ringY = [1.606, 1.625, 1.644, 1.663, 1.682];
-  const ringZ = [-0.014, -0.012, -0.010, -0.008, -0.006];
-  const ringRadius = [0.049, 0.0475, 0.0458, 0.0442, 0.0428];
+  const ringY = [1.604, 1.622, 1.640, 1.658, 1.676];
+  const ringZ = [-0.016, -0.014, -0.012, -0.010, -0.008];
+  const ringRadius = [0.047, 0.0455, 0.044, 0.0425, 0.041];
   const ringTiltZ = [0.035, -0.04, 0.045, -0.032, 0.036];
 
   for (let i = 0; i < ringY.length; i += 1) {
-    const torus = new THREE.TorusGeometry(ringRadius[i], 0.0105, 10, 24);
+    const torus = new THREE.TorusGeometry(ringRadius[i], 0.010, 10, 24);
     torus.rotateX(Math.PI / 2);
-    torus.scale(0.96, 1.12, 1.06);
+    torus.scale(0.95, 1.12, 1.05);
     addMesh(
       group,
       `HeadNeckTapeRing${i + 1}Mesh`,
       torus,
       materials.armor_black_tape,
-      [0, ringY[i] - anchorY, ringZ[i]],
+      [0, y(ringY[i]), ringZ[i]],
       [0.08, 0, ringTiltZ[i]],
     );
   }
 
-  // --- 2. 後頭部ドーム＆段差付き兜スカート ---
-  const domeRx = head.width * 0.48; // 0.0864
-  const domeRy = 0.092;
-  const domeRz = 0.102;
-  const domeCenterWorldY = head.topY - domeRy; // 1.748 -> topY = 1.840 exact
-  const domeCenterZ = -0.010;
+  // --- 2. 細身で縦に伸びた後頭部ドーム＆頭に沿う兜スカート ---
+  const domeRx = 0.076;
+  const domeRy = 0.096;
+  const domeRz = 0.096;
+  const domeCenterWorldY = 1.750; // top = 1.846
+  const domeCenterZ = -0.008;
 
   const craniumGeom = new THREE.SphereGeometry(
     1,
-    28,
-    20,
+    30,
+    22,
     0,
     Math.PI * 2,
     0,
@@ -773,21 +837,20 @@ export function buildOmegamonHead(
     'HeadCraniumDomeMesh',
     craniumGeom,
     materials.armor_white,
-    [0, domeCenterWorldY - anchorY, domeCenterZ],
+    [0, y(domeCenterWorldY), domeCenterZ],
   );
 
-  // ヘルメット内部の遮光ライナー（下から覗いても空洞が見えないようにする）
-  const undercapGeom = new THREE.CylinderGeometry(0.080, 0.068, 0.046, 20);
-  undercapGeom.scale(0.95, 1, 1.02);
+  // 下部遮光ライナー
+  const undercapGeom = new THREE.CylinderGeometry(0.068, 0.056, 0.054, 20);
+  undercapGeom.scale(0.94, 1, 1.02);
   addMesh(
     group,
     'HeadSkullUndercapMesh',
     undercapGeom,
     materials.armor_black_tape,
-    [0, 1.718 - anchorY, -0.010],
+    [0, y(1.706), -0.012],
   );
 
-  // 後頭部・側頭部の段差スカート（兜の錣）
   addMesh(
     group,
     'HeadRearSkirtMesh',
@@ -802,7 +865,7 @@ export function buildOmegamonHead(
     materials.armor_white,
   );
 
-  // --- 3. 鋭角な額・中央峰・V字ひさし ---
+  // --- 3. 一直線リッジの額＆鋭いV字ひさし ---
   addMesh(
     group,
     'HeadBrowVisorMesh',
@@ -810,24 +873,27 @@ export function buildOmegamonHead(
     materials.armor_white,
   );
 
-  // --- 4. 艶消し黒アイソケット（曲面シリンダーで頬からはみ出さない奥まった影）＆立体的な鋭い目 ---
-  const socketGeom = new THREE.CylinderGeometry(0.070, 0.068, 0.046, 20);
-  socketGeom.scale(1.06, 1, 0.96);
+  // --- 4. 太めの艶消し黒アイソケット＆大きめの鋭い目 ---
   addMesh(
     group,
     'HeadEyeSocketMesh',
-    socketGeom,
+    createEyeSocketBandGeometry(anchorY),
     materials.armor_eye_dark,
-    [0, 1.756 - anchorY, 0.021],
   );
   group.add(buildEyeAssembly('Left', 1, anchorY, materials));
   group.add(buildEyeAssembly('Right', -1, anchorY, materials));
 
-  // --- 5. マスク・牙・縦スリット入りチンガード・頬の青い稲妻 ---
+  // --- 5. 大面マスク・2層口元＆小さな牙・スリットなしV字顎ガード・太い青い稲妻 ---
   addMesh(
     group,
     'HeadUpperMuzzleMesh',
     createUpperMuzzleGeometry(anchorY),
+    materials.armor_white,
+  );
+  addMesh(
+    group,
+    'HeadMouthRecessMesh',
+    createMouthRecessGeometry(anchorY),
     materials.armor_white,
   );
   addMesh(
@@ -843,40 +909,26 @@ export function buildOmegamonHead(
     materials.armor_white,
   );
 
-  // 顎内側の黒バッキング（曲面コアで牙の周囲・中央スリットの奥に影を作る）
-  const innerJawGeom = new THREE.CylinderGeometry(0.066, 0.052, 0.056, 18);
-  innerJawGeom.scale(1.02, 1, 1.08);
+  // 顎奥のダークコア（前面には出さず口元下〜首元接続の遮光のみ）
+  const innerJawGeom = new THREE.CylinderGeometry(0.056, 0.044, 0.058, 16);
+  innerJawGeom.scale(0.98, 1, 0.96);
   addMesh(
     group,
     'HeadInnerJawDarkMesh',
     innerJawGeom,
     materials.armor_black_tape,
-    [0, 1.706 - anchorY, 0.026],
-  );
-  const chinSlitBackGeom = new THREE.BoxGeometry(0.026, 0.044, 0.018);
-  addMesh(
-    group,
-    'HeadInnerJawFrontMesh',
-    chinSlitBackGeom,
-    materials.armor_black_tape,
-    [0, 1.700 - anchorY, 0.088],
+    [0, y(1.696), 0.008],
   );
 
-  // 縦スリットで左右に分かれた顎ガード
+  // スリットなしの鋭いV字顎ガード（中央は稜線のみ）
   addMesh(
     group,
-    'HeadLeftChinGuardMesh',
-    createChinGuardHalfGeometry(1, anchorY, head.chinY),
-    materials.armor_white,
-  );
-  addMesh(
-    group,
-    'HeadRightChinGuardMesh',
-    createChinGuardHalfGeometry(-1, anchorY, head.chinY),
+    'HeadChinGuardMesh',
+    createUnifiedChinGuardGeometry(anchorY, 1.652),
     materials.armor_white,
   );
 
-  // 頬〜側頭部の青い稲妻マーク（曲面追従 ExtrudeGeometry）
+  // 太めのZ字の青い稲妻マーク（金ツノ下・兜スカートすぐ上、正面からも先端が覗く）
   addMesh(
     group,
     'HeadLeftLightningMesh',
@@ -906,107 +958,72 @@ export function buildOmegamonHead(
     materials.armor_blue,
   );
 
-  // --- 6. 3本の鋭角多角錐ツノ ---
-  // 中央ツノ台座（面取りダイヤモンドクレスト）
-  const crestShape = new THREE.Shape();
-  crestShape.moveTo(0, 1.842);
-  crestShape.lineTo(0.022, 1.812);
-  crestShape.lineTo(0, 1.778);
-  crestShape.lineTo(-0.022, 1.812);
-  crestShape.closePath();
-  const crestGeom = new THREE.ExtrudeGeometry(crestShape, {
-    depth: 0.042,
-    bevelEnabled: true,
-    bevelThickness: 0.004,
-    bevelSize: 0.003,
-    bevelSegments: 1,
-  });
-  crestGeom.translate(0, -anchorY, 0.064);
-  addMesh(
-    group,
-    'HeadCenterHornCollarMesh',
-    crestGeom,
-    materials.armor_white,
-  );
-
-  // 中央ツノ（白・ひし形断面6段ロフト・先端 worldY = 2.000 厳密一致）
-  const y = (wy: number): number => wy - anchorY;
+  // --- 6. 3本のツノ（ひし形バッジ廃止） ---
+  // 中央ツノ（白・側面から見て緩やかに後ろへ反るブレード形状・先端 worldY = 2.000 厳密一致）
   const centerHornGeom = createLoftedDiamondHornGeometry(
     [
       [
-        [0, y(1.800), 0.114],
-        [0.020, y(1.804), 0.072],
-        [0, y(1.806), 0.032],
-        [-0.020, y(1.804), 0.072],
+        [0, y(1.806), 0.092],
+        [0.017, y(1.808), 0.056],
+        [0, y(1.810), 0.024],
+        [-0.017, y(1.808), 0.056],
       ],
       [
-        [0, y(1.838), 0.109],
-        [0.017, y(1.842), 0.074],
-        [0, y(1.844), 0.043],
-        [-0.017, y(1.842), 0.074],
+        [0, y(1.844), 0.096],
+        [0.014, y(1.846), 0.064],
+        [0, y(1.848), 0.032],
+        [-0.014, y(1.846), 0.064],
       ],
       [
-        [0, y(1.880), 0.101],
-        [0.013, y(1.883), 0.076],
-        [0, y(1.885), 0.054],
-        [-0.013, y(1.883), 0.076],
+        [0, y(1.884), 0.092],
+        [0.011, y(1.886), 0.066],
+        [0, y(1.887), 0.041],
+        [-0.011, y(1.886), 0.066],
       ],
       [
-        [0, y(1.922), 0.093],
-        [0.009, y(1.924), 0.077],
-        [0, y(1.925), 0.063],
-        [-0.009, y(1.924), 0.077],
+        [0, y(1.924), 0.082],
+        [0.008, y(1.926), 0.064],
+        [0, y(1.926), 0.046],
+        [-0.008, y(1.926), 0.064],
       ],
       [
-        [0, y(1.964), 0.084],
-        [0.005, y(1.965), 0.077],
-        [0, y(1.966), 0.070],
-        [-0.005, y(1.965), 0.077],
+        [0, y(1.964), 0.066],
+        [0.0045, y(1.965), 0.056],
+        [0, y(1.966), 0.046],
+        [-0.0045, y(1.965), 0.056],
       ],
     ],
-    [0, y(head.hornCenterTipY), 0.076],
+    [0, y(head.hornCenterTipY), 0.044],
   );
   addMesh(group, 'HeadCenterHornMesh', centerHornGeom, materials.armor_white);
 
-  // 左右サイドツノ（金・先端 worldY = 1.950、先端間隔 = 0.300）
-  const sideHalfSpanX = head.hornSideSpanX * 0.5;
+  // 左右サイドツノ（金・細身＆やや短め・側面から約42.4°後ろへ寝かせる）
   for (const { side, sign } of [
     { side: 'Left', sign: 1 as const },
     { side: 'Right', sign: -1 as const },
   ]) {
-    // 根元ソケット
-    const collarGeom = new THREE.CylinderGeometry(0.018, 0.024, 0.024, 6);
-    collarGeom.rotateZ(-sign * 0.52);
-    collarGeom.rotateX(-0.36);
-    addMesh(
-      group,
-      `Head${side}HornCollarMesh`,
-      collarGeom,
-      materials.armor_gold,
-      [sign * 0.072, y(1.805), 0.000],
-    );
+    const p0: Vec3Tuple = [sign * 0.062, y(1.814), -0.004];
+    const p1: Vec3Tuple = [sign * 0.086, y(1.854), -0.040];
+    const p2: Vec3Tuple = [sign * 0.110, y(1.892), -0.075];
+    const apex: Vec3Tuple = [sign * 0.132, y(1.928), -0.108];
 
-    const p0: Vec3Tuple = [sign * 0.070, y(1.804), 0.002];
-    const p1: Vec3Tuple = [sign * 0.098, y(1.856), -0.020];
-    const p2: Vec3Tuple = [sign * 0.125, y(1.906), -0.041];
-    const apex: Vec3Tuple = [sign * sideHalfSpanX, y(head.hornSideTipY), -0.060];
-
+    // 軸ベクトル (dy=+0.739, dz=-0.674) に直交する前後方向ベクトル (+0.674, +0.739) を使い、側面から見ても痩せない立体断面にする
     const ringFromCenter = (
       c: Vec3Tuple,
       rSide: number,
       rFB: number,
     ): [Vec3Tuple, Vec3Tuple, Vec3Tuple, Vec3Tuple] => [
-      [c[0], c[1] - rFB * 0.32, c[2] + rFB],
+      [c[0], c[1] + rFB * 0.674, c[2] + rFB * 0.739],
       [c[0] + sign * rSide, c[1] - rSide * 0.35, c[2]],
-      [c[0], c[1] + rFB * 0.32, c[2] - rFB],
+      [c[0], c[1] - rFB * 0.674, c[2] - rFB * 0.739],
       [c[0] - sign * rSide, c[1] + rSide * 0.35, c[2]],
     ];
 
     const sideHornGeom = createLoftedDiamondHornGeometry(
       [
-        ringFromCenter(p0, 0.018, 0.020),
-        ringFromCenter(p1, 0.013, 0.0145),
-        ringFromCenter(p2, 0.0075, 0.0085),
+        ringFromCenter(p0, 0.014, 0.0155),
+        ringFromCenter(p1, 0.010, 0.0112),
+        ringFromCenter(p2, 0.0058, 0.0066),
       ],
       apex,
     );

@@ -314,6 +314,19 @@ body {
   white-space: nowrap;
 }
 
+.head-angle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.btn-compact {
+  min-height: 36px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
 .status-message {
   margin: 0;
   padding: 8px 10px;
