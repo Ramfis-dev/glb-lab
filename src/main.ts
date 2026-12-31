@@ -177,12 +177,12 @@ function bootstrap(): void {
 
   const showOmegamonStub = (): void => {
     const rig = buildOmegamonPartsStub({ includePlaceholders: true });
-    exportFileName = 'omegamon-stub.glb';
+    exportFileName = 'omegamon-blockout.glb';
     const inspection = viewer.setModel(rig.root);
-    syncSourceButtons('omegamon-stub', 'オメガモン枠');
+    syncSourceButtons('omegamon-stub', 'オメガモン比率');
     renderInspection(inspection);
     setStatus(
-      '拡張用スタブを表示中（頭部・胴体・左右武装・マントのノード枠）。',
+      `オメガモン比率ブロックを表示中（minY=${formatNumber(inspection.bounds.minY)} / 全高=${formatNumber(inspection.bounds.size[1])}）。`,
       'neutral',
     );
   };

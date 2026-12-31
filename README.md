@@ -8,12 +8,12 @@ PCのC++ビルド環境を使わず、スマートフォン・タブレット・
 - 「GLBをダウンロード」ボタンで `sphere.glb` をバイナリGLB形式で保存
 - ドラッグ&ドロップまたはファイル選択で任意の `.glb` を読み込んで再表示
 - 最小HUD: OrbitControls、グリッド表示切替、ワイヤーフレーム表示切替、視点リセット、メッシュ / マテリアル一覧、ノード数・`minY` 表示
-- 将来のオメガモン展開向けスタブ（`HeadGroup` / `TorsoGroup` / `LeftWeaponGroup` / `RightWeaponGroup` / `CapeGroup`）を切替プレースホルダとして同梱（初期状態は未有効）
+- オメガモン比率確認用ブロックモデル（`OMEGAMON_DIMS` 定義、全高 `2.00`、足底 `y=0.00`、`+Z` 前方、右腕 `-X` ガルルキャノン / 青肩球体、左腕 `+X` グレイソード / 金肩球体）への切替と `omegamon-blockout.glb` 書き出し
 
 ## ディレクトリ構成
 
 - `src/builders/sphere.ts`: 最小のUV球ビルダー
-- `src/builders/omegamonParts.ts`: 将来の拡張用スタブ（頭部・胴体・左右武装・マントの Group/Node 階層）
+- `src/builders/omegamonParts.ts`: オメガモン比率確認用ブロックモデル（`OMEGAMON_DIMS` と頭部・胴体・脚部・左右武装・マントの Group/Node 階層）
 - `src/glb/exporter.ts`: `GLTFExporter` を用いたGLB書き出しとモバイル向けダウンロード処理
 - `src/glb/loader.ts`: `GLTFLoader` を用いたGLB/GLTF読み込み処理
 - `src/viewer/SceneViewer.ts`: Three.js + `OrbitControls` + `RoomEnvironment` の最小ビューワ
