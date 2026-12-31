@@ -157,6 +157,21 @@ export class SceneViewer {
     this.controls.update();
   }
 
+  public focusOnHead(targetY = 1.77): void {
+    const aspect = Math.max(this.camera.aspect, 0.5);
+    const baseDistance = 0.68;
+    const distance = aspect < 1 ? baseDistance / Math.max(aspect, 0.68) : baseDistance;
+    const target = new THREE.Vector3(0, targetY, 0.02);
+    const viewDir = new THREE.Vector3(0.36, 0.12, 0.925).normalize();
+
+    this.camera.near = 0.01;
+    this.camera.updateProjectionMatrix();
+    this.controls.minDistance = 0.16;
+    this.camera.position.copy(target).addScaledVector(viewDir, distance);
+    this.controls.target.copy(target);
+    this.controls.update();
+  }
+
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;

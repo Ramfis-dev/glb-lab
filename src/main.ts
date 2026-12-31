@@ -1,5 +1,5 @@
 import './style.css';
-import { buildOmegamonPartsStub } from './builders/omegamonParts';
+import { OMEGAMON_DIMS, buildOmegamonPartsStub } from './builders/omegamonParts';
 import { buildSphereModel } from './builders/sphere';
 import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
 import { loadGlbFromFile } from './glb/loader';
@@ -57,6 +57,7 @@ function bootstrap(): void {
   const btnSourceOmegamon = getRequiredElement<HTMLButtonElement>('btn-source-omegamon');
   const btnToggleGrid = getRequiredElement<HTMLButtonElement>('btn-toggle-grid');
   const btnToggleWireframe = getRequiredElement<HTMLButtonElement>('btn-toggle-wireframe');
+  const btnFocusHead = getRequiredElement<HTMLButtonElement>('btn-focus-head');
   const btnResetView = getRequiredElement<HTMLButtonElement>('btn-reset-view');
 
   const boundsSummary = getRequiredElement<HTMLDivElement>('bounds-summary');
@@ -275,6 +276,17 @@ function bootstrap(): void {
     wireframeEnabled = !wireframeEnabled;
     viewer.setWireframe(wireframeEnabled);
     btnToggleWireframe.setAttribute('aria-pressed', String(wireframeEnabled));
+  });
+
+  btnFocusHead.addEventListener('click', () => {
+    if (activeSource === 'sphere') {
+      showOmegamonStub();
+    }
+    viewer.focusOnHead(OMEGAMON_DIMS.head.eyeY);
+    setStatus(
+      `頭部フォーカス視点へ移動しました（targetY=${formatNumber(OMEGAMON_DIMS.head.eyeY)}）。`,
+      'neutral',
+    );
   });
 
   btnResetView.addEventListener('click', () => {
