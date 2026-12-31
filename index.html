@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="ブラウザ完結でUV球のGLB生成・ダウンロード・再読み込みができる最小3Dビューワ"
+    />
+    <title>GLB Lab - 球体GLB生成 &amp; 最小ビューワ</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131720'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%233b82f6'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport" aria-label="3Dビューワ領域"></div>
+
+      <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+        <div class="drop-overlay-card">
+          <p class="drop-overlay-title">.glb ファイルをドロップ</p>
+          <p class="drop-overlay-sub">読み込んでビューワに表示します</p>
+        </div>
+      </div>
+
+      <aside id="hud" class="hud" aria-label="コントロールパネル">
+        <header class="hud-header">
+          <div class="hud-title-group">
+            <h1>GLB Lab</h1>
+            <span id="model-badge" class="badge">球体</span>
+          </div>
+          <button
+            id="btn-toggle-hud"
+            type="button"
+            class="icon-btn"
+            aria-expanded="true"
+            aria-controls="hud-body"
+          >
+            閉じる
+          </button>
+        </header>
+
+        <div id="hud-body" class="hud-body">
+          <section class="action-grid" aria-label="GLB入出力">
+            <button id="btn-download-glb" type="button" class="btn btn-primary">
+              GLBをダウンロード
+            </button>
+            <button id="btn-load-glb" type="button" class="btn">
+              GLBを読み込む
+            </button>
+            <input
+              id="input-glb-file"
+              type="file"
+              hidden
+              aria-label="GLBファイルを選択"
+            />
+          </section>
+
+          <section class="section" aria-label="モデルソース切替">
+            <div class="section-label">モデル</div>
+            <div class="segmented" role="group" aria-label="モデル切替">
+              <button
+                id="btn-source-sphere"
+                type="button"
+                class="seg-btn"
+                aria-pressed="true"
+              >
+                球体 (初期)
+              </button>
+              <button
+                id="btn-source-omegamon"
+                type="button"
+                class="seg-btn"
+                aria-pressed="false"
+              >
+                オメガモン枠 (スタブ)
+              </button>
+            </div>
+          </section>
+
+          <section class="section" aria-label="表示操作">
+            <div class="section-label">表示</div>
+            <div class="view-grid">
+              <button
+                id="btn-toggle-grid"
+                type="button"
+                class="btn btn-toggle"
+                aria-pressed="true"
+              >
+                グリッド
+              </button>
+              <button
+                id="btn-toggle-wireframe"
+                type="button"
+                class="btn btn-toggle"
+                aria-pressed="false"
+              >
+                ワイヤーフレーム
+              </button>
+              <button id="btn-reset-view" type="button" class="btn">
+                視点リセット
+              </button>
+            </div>
+          </section>
+
+          <p id="status-message" class="status-message" role="status" aria-live="polite">
+            初期球体を生成しました（足元 y=0）。
+          </p>
+
+          <section class="inspector" aria-label="モデル情報">
+            <div id="bounds-summary" class="bounds-summary"></div>
+
+            <div class="inspector-group">
+              <div class="inspector-heading">
+                <span>メッシュ一覧</span>
+                <span id="mesh-count" class="count-pill">0</span>
+              </div>
+              <ul id="mesh-list" class="info-list"></ul>
+            </div>
+
+            <div class="inspector-group">
+              <div class="inspector-heading">
+                <span>マテリアル一覧</span>
+                <span id="material-count" class="count-pill">0</span>
+              </div>
+              <ul id="material-list" class="info-list"></ul>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

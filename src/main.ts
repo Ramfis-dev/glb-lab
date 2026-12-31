@@ -1,0 +1,323 @@
+import './style.css';
+import { buildOmegamonPartsStub } from './builders/omegamonParts';
+import { buildSphereModel } from './builders/sphere';
+import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
+import { loadGlbFromFile } from './glb/loader';
+import { SceneViewer } from './viewer/SceneViewer';
+import type { ModelInspection } from './viewer/inspect';
+
+type SourceKind = 'sphere' | 'omegamon-stub' | 'imported';
+
+function getRequiredElement<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) {
+    throw new Error(`必須要素 #${id} が見つかりません`);
+  }
+  return el as T;
+}
+
+function formatNumber(value: number, digits = 3): string {
+  const normalized = Math.abs(value) < 0.0005 ? 0 : value;
+  return normalized.toFixed(digits);
+}
+
+function formatBytes(byteLength: number): string {
+  if (byteLength < 1024) return `${byteLength} B`;
+  return `${(byteLength / 1024).toFixed(1)} KB`;
+}
+
+function createStatCell(label: string, value: string): HTMLDivElement {
+  const cell = document.createElement('div');
+  cell.className = 'stat-cell';
+
+  const labelEl = document.createElement('span');
+  labelEl.className = 'stat-label';
+  labelEl.textContent = label;
+
+  const valueEl = document.createElement('span');
+  valueEl.className = 'stat-value';
+  valueEl.textContent = value;
+
+  cell.append(labelEl, valueEl);
+  return cell;
+}
+
+function bootstrap(): void {
+  const viewport = getRequiredElement<HTMLDivElement>('viewport');
+  const hud = getRequiredElement<HTMLElement>('hud');
+  const dropOverlay = getRequiredElement<HTMLDivElement>('drop-overlay');
+  const modelBadge = getRequiredElement<HTMLSpanElement>('model-badge');
+  const statusEl = getRequiredElement<HTMLParagraphElement>('status-message');
+
+  const btnToggleHud = getRequiredElement<HTMLButtonElement>('btn-toggle-hud');
+  const btnDownloadGlb = getRequiredElement<HTMLButtonElement>('btn-download-glb');
+  const btnLoadGlb = getRequiredElement<HTMLButtonElement>('btn-load-glb');
+  const inputGlbFile = getRequiredElement<HTMLInputElement>('input-glb-file');
+  const btnSourceSphere = getRequiredElement<HTMLButtonElement>('btn-source-sphere');
+  const btnSourceOmegamon = getRequiredElement<HTMLButtonElement>('btn-source-omegamon');
+  const btnToggleGrid = getRequiredElement<HTMLButtonElement>('btn-toggle-grid');
+  const btnToggleWireframe = getRequiredElement<HTMLButtonElement>('btn-toggle-wireframe');
+  const btnResetView = getRequiredElement<HTMLButtonElement>('btn-reset-view');
+
+  const boundsSummary = getRequiredElement<HTMLDivElement>('bounds-summary');
+  const meshCountEl = getRequiredElement<HTMLSpanElement>('mesh-count');
+  const meshListEl = getRequiredElement<HTMLUListElement>('mesh-list');
+  const materialCountEl = getRequiredElement<HTMLSpanElement>('material-count');
+  const materialListEl = getRequiredElement<HTMLUListElement>('material-list');
+
+  const viewer = new SceneViewer(viewport);
+
+  let gridVisible = true;
+  let wireframeEnabled = false;
+  let activeSource: SourceKind = 'sphere';
+  let exportFileName = 'sphere.glb';
+  let dragDepth = 0;
+
+  const setStatus = (message: string, tone: 'neutral' | 'success' | 'error' = 'neutral'): void => {
+    statusEl.textContent = message;
+    statusEl.classList.remove('is-success', 'is-error');
+    if (tone === 'success') statusEl.classList.add('is-success');
+    if (tone === 'error') statusEl.classList.add('is-error');
+  };
+
+  const syncSourceButtons = (kind: SourceKind, badgeLabel: string): void => {
+    activeSource = kind;
+    modelBadge.textContent = badgeLabel;
+    btnSourceSphere.setAttribute('aria-pressed', String(kind === 'sphere'));
+    btnSourceOmegamon.setAttribute('aria-pressed', String(kind === 'omegamon-stub'));
+  };
+
+  const renderInspection = (inspection: ModelInspection): void => {
+    boundsSummary.replaceChildren(
+      createStatCell('minY', formatNumber(inspection.bounds.minY)),
+      createStatCell(
+        '高さ (Y)',
+        formatNumber(inspection.bounds.size[1]),
+      ),
+      createStatCell('ノード数', String(inspection.nodeCount)),
+    );
+
+    meshCountEl.textContent = String(inspection.meshes.length);
+    if (inspection.meshes.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'info-empty';
+      empty.textContent = 'メッシュがありません';
+      meshListEl.replaceChildren(empty);
+    } else {
+      const items = inspection.meshes.map((mesh) => {
+        const li = document.createElement('li');
+        li.className = 'info-item';
+
+        const head = document.createElement('div');
+        head.className = 'info-item-head';
+        head.textContent = mesh.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'info-item-meta';
+        meta.textContent = `親: ${mesh.parentName} / 頂点: ${mesh.vertices} / 面: ${mesh.triangles}`;
+
+        li.append(head, meta);
+        return li;
+      });
+      meshListEl.replaceChildren(...items);
+    }
+
+    materialCountEl.textContent = String(inspection.materials.length);
+    if (inspection.materials.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'info-empty';
+      empty.textContent = 'マテリアルがありません';
+      materialListEl.replaceChildren(empty);
+    } else {
+      const items = inspection.materials.map((mat) => {
+        const li = document.createElement('li');
+        li.className = 'info-item';
+
+        const head = document.createElement('div');
+        head.className = 'info-item-head';
+
+        if (mat.colorHex) {
+          const swatch = document.createElement('span');
+          swatch.className = 'color-swatch';
+          swatch.style.backgroundColor = mat.colorHex;
+          head.appendChild(swatch);
+        }
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = mat.name;
+        head.appendChild(nameSpan);
+
+        const parts = [mat.type];
+        if (mat.colorHex) parts.push(mat.colorHex);
+        if (mat.roughness !== null) parts.push(`R:${mat.roughness.toFixed(2)}`);
+        if (mat.metalness !== null) parts.push(`M:${mat.metalness.toFixed(2)}`);
+
+        const meta = document.createElement('div');
+        meta.className = 'info-item-meta';
+        meta.textContent = parts.join(' / ');
+
+        li.append(head, meta);
+        return li;
+      });
+      materialListEl.replaceChildren(...items);
+    }
+  };
+
+  const showSphere = (): void => {
+    const sphereRoot = buildSphereModel();
+    exportFileName = 'sphere.glb';
+    const inspection = viewer.setModel(sphereRoot);
+    syncSourceButtons('sphere', '球体');
+    renderInspection(inspection);
+    setStatus(
+      `初期球体を生成しました（minY=${formatNumber(inspection.bounds.minY)}）。`,
+      'neutral',
+    );
+  };
+
+  const showOmegamonStub = (): void => {
+    const rig = buildOmegamonPartsStub({ includePlaceholders: true });
+    exportFileName = 'omegamon-stub.glb';
+    const inspection = viewer.setModel(rig.root);
+    syncSourceButtons('omegamon-stub', 'オメガモン枠');
+    renderInspection(inspection);
+    setStatus(
+      '拡張用スタブを表示中（頭部・胴体・左右武装・マントのノード枠）。',
+      'neutral',
+    );
+  };
+
+  const handleLoadFile = async (file: File): Promise<void> => {
+    setStatus(`${file.name} を読み込み中...`, 'neutral');
+    try {
+      const loaded = await loadGlbFromFile(file);
+      const userExportName = loaded.root.userData?.exportFileName;
+      exportFileName =
+        typeof userExportName === 'string' && userExportName.length > 0
+          ? userExportName
+          : 'imported.glb';
+      const inspection = viewer.setModel(loaded.root);
+      syncSourceButtons('imported', loaded.fileName);
+      renderInspection(inspection);
+      setStatus(
+        `${loaded.fileName} を読み込みました（${formatBytes(loaded.byteLength)} / メッシュ ${inspection.meshes.length}）。`,
+        'success',
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'GLBの読み込みに失敗しました';
+      setStatus(`読み込みエラー: ${message}`, 'error');
+    }
+  };
+
+  const setDropOverlayVisible = (visible: boolean): void => {
+    dropOverlay.hidden = !visible;
+    dropOverlay.setAttribute('aria-hidden', String(!visible));
+  };
+
+  btnToggleHud.addEventListener('click', () => {
+    const collapsed = hud.classList.toggle('is-collapsed');
+    btnToggleHud.setAttribute('aria-expanded', String(!collapsed));
+    btnToggleHud.textContent = collapsed ? '操作を開く' : '閉じる';
+  });
+
+  btnDownloadGlb.addEventListener('click', async () => {
+    const activeModel = viewer.getActiveModel();
+    if (!activeModel) return;
+
+    btnDownloadGlb.disabled = true;
+    setStatus(`${exportFileName} を書き出し中...`, 'neutral');
+
+    try {
+      const blob = await exportObjectToGlb(activeModel);
+      triggerBlobDownload(blob, exportFileName);
+      setStatus(
+        `${exportFileName} をダウンロードしました（${formatBytes(blob.size)}）。`,
+        'success',
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'GLBの書き出しに失敗しました';
+      setStatus(`書き出しエラー: ${message}`, 'error');
+    } finally {
+      btnDownloadGlb.disabled = false;
+    }
+  });
+
+  btnLoadGlb.addEventListener('click', () => {
+    inputGlbFile.click();
+  });
+
+  inputGlbFile.addEventListener('change', () => {
+    const file = inputGlbFile.files?.[0];
+    inputGlbFile.value = '';
+    if (!file) return;
+    void handleLoadFile(file);
+  });
+
+  btnSourceSphere.addEventListener('click', () => {
+    if (activeSource === 'sphere') return;
+    showSphere();
+  });
+
+  btnSourceOmegamon.addEventListener('click', () => {
+    if (activeSource === 'omegamon-stub') return;
+    showOmegamonStub();
+  });
+
+  btnToggleGrid.addEventListener('click', () => {
+    gridVisible = !gridVisible;
+    viewer.setGridVisible(gridVisible);
+    btnToggleGrid.setAttribute('aria-pressed', String(gridVisible));
+  });
+
+  btnToggleWireframe.addEventListener('click', () => {
+    wireframeEnabled = !wireframeEnabled;
+    viewer.setWireframe(wireframeEnabled);
+    btnToggleWireframe.setAttribute('aria-pressed', String(wireframeEnabled));
+  });
+
+  btnResetView.addEventListener('click', () => {
+    viewer.resetView();
+  });
+
+  window.addEventListener('dragenter', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    dragDepth += 1;
+    setDropOverlayVisible(true);
+  });
+
+  window.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  });
+
+  window.addEventListener('dragleave', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      setDropOverlayVisible(false);
+    }
+  });
+
+  window.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dragDepth = 0;
+    setDropOverlayVisible(false);
+
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    void handleLoadFile(file);
+  });
+
+  window.addEventListener('beforeunload', () => {
+    viewer.dispose();
+  });
+
+  showSphere();
+}
+
+bootstrap();
