@@ -10,7 +10,7 @@
       name="description"
       content="ブラウザ完結でUV球のGLB生成・ダウンロード・再読み込みができる最小3Dビューワ"
     />
-    <title>GLB Lab - 球体GLB生成 &amp; 最小ビューワ</title>
+    <title>GLB Lab - 3Dビューワ &amp; ランドマーク設計ツール</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -19,16 +19,47 @@
   </head>
   <body>
     <div id="app">
-      <div id="viewport" aria-label="3Dビューワ領域"></div>
-
-      <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
-        <div class="drop-overlay-card">
-          <p class="drop-overlay-title">.glb ファイルをドロップ</p>
-          <p class="drop-overlay-sub">読み込んでビューワに表示します</p>
+      <nav id="app-nav" class="app-nav" aria-label="アプリモード切替">
+        <div class="app-brand">
+          <span class="app-brand-dot" aria-hidden="true"></span>
+          <span class="app-brand-name">GLB Lab</span>
         </div>
-      </div>
+        <div class="app-mode-tabs" role="tablist" aria-label="モード選択">
+          <button
+            id="btn-mode-viewer"
+            type="button"
+            role="tab"
+            class="app-mode-tab"
+            aria-selected="true"
+            aria-controls="viewer-stage"
+          >
+            3D Viewer
+          </button>
+          <button
+            id="btn-mode-landmark"
+            type="button"
+            role="tab"
+            class="app-mode-tab"
+            aria-selected="false"
+            aria-controls="landmark-stage"
+          >
+            Landmark Picker
+          </button>
+        </div>
+      </nav>
 
-      <aside id="hud" class="hud" aria-label="コントロールパネル">
+      <main class="app-stage">
+        <section id="viewer-stage" class="app-stage-pane" role="tabpanel" aria-labelledby="btn-mode-viewer">
+          <div id="viewport" aria-label="3Dビューワ領域"></div>
+
+          <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+            <div class="drop-overlay-card">
+              <p class="drop-overlay-title">.glb ファイルをドロップ</p>
+              <p class="drop-overlay-sub">読み込んでビューワに表示します</p>
+            </div>
+          </div>
+
+          <aside id="hud" class="hud" aria-label="コントロールパネル">
         <header class="hud-header">
           <div class="hud-title-group">
             <h1>GLB Lab</h1>
@@ -229,7 +260,17 @@
             </div>
           </section>
         </div>
-      </aside>
+          </aside>
+        </section>
+
+        <section
+          id="landmark-stage"
+          class="app-stage-pane"
+          role="tabpanel"
+          aria-labelledby="btn-mode-landmark"
+          hidden
+        ></section>
+      </main>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

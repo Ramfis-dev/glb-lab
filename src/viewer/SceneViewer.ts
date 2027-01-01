@@ -157,6 +157,7 @@ export class SceneViewer {
   private lightingPreset: LightingPreset = 'studio';
   private keyLightAzimuthDeg = 40;
   private animationFrameId: number | null = null;
+  private paused = false;
   private disposed = false;
 
   private homeCamera: CameraState = {
@@ -626,9 +627,29 @@ export class SceneViewer {
     this.renderer.setSize(width, height);
   }
 
+  public setPaused(paused: boolean): void {
+    if (this.disposed || this.paused === paused) return;
+    this.paused = paused;
+    if (paused) {
+      if (this.animationFrameId !== null) {
+        window.cancelAnimationFrame(this.animationFrameId);
+        this.animationFrameId = null;
+      }
+    } else {
+      this.handleResize();
+      if (this.animationFrameId === null) {
+        this.startLoop();
+      }
+    }
+  }
+
   private startLoop(): void {
+    if (this.disposed || this.paused || this.animationFrameId !== null) return;
     const tick = (): void => {
-      if (this.disposed) return;
+      if (this.disposed || this.paused) {
+        this.animationFrameId = null;
+        return;
+      }
       this.controls.update();
       this.renderer.render(this.scene, this.camera);
       this.animationFrameId = window.requestAnimationFrame(tick);
