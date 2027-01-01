@@ -903,7 +903,10 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Whole panel scrolls on short screens so list + editor both stay reachable */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lm-tab-panel[hidden] {
@@ -912,6 +915,7 @@ body {
 
 .lm-list-header {
   flex: 0 0 auto;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -954,8 +958,10 @@ body {
 }
 
 .lm-landmark-list {
-  flex: 1 1 auto;
-  min-height: 120px;
+  /* Never shrink below 220px; own scroll for long lists */
+  flex: 1 0 auto;
+  min-height: 220px;
+  max-height: clamp(220px, 46vh, 560px);
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
@@ -971,6 +977,9 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.1);
   background: var(--surface-subtle);
   overflow: hidden;
+  /* Prevent flex-column list from squashing items */
+  flex-shrink: 0;
+  min-height: 36px;
 }
 
 .lm-list-item.is-selected {
@@ -983,8 +992,11 @@ body {
 }
 
 .lm-list-btn {
+  display: block;
   width: 100%;
+  min-height: 36px;
   padding: 6px 8px;
+  line-height: 1.35;
   border: none;
   background: transparent;
   color: inherit;
@@ -1081,10 +1093,8 @@ body {
 
 /* Selected landmark editor */
 .lm-editor-card {
+  /* Natural height; the parent tab panel scrolls instead of squeezing the list */
   flex: 0 0 auto;
-  max-height: 48%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1452,8 +1462,8 @@ body {
     border-top: 1px solid var(--border-strong);
   }
 
-  .lm-editor-card {
-    max-height: 52%;
+  .lm-landmark-list {
+    max-height: 320px;
   }
 }
 
