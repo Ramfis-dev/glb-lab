@@ -15,6 +15,7 @@ import {
 import {
   BUILTIN_PRESETS,
   createLandmarksFromTemplates,
+  getLandmarkHint,
   getPresetById,
   type LandmarkPresetDefinition,
 } from './presets';
@@ -112,6 +113,7 @@ export class LandmarkPickerApp {
   private landmarks: LandmarkEntry[] = [];
   private selectedId: string | null = null;
   private meshBudget: MeshBudgetConfig = { ...BUILTIN_PRESETS[0].defaultMeshBudget };
+  private presetInitialBlueprint: LandmarkBlueprint | null = null;
   private undoStack: HistorySnapshot[] = [];
 
   private activeTab: SidebarTab = 'landmarks';
@@ -135,6 +137,8 @@ export class LandmarkPickerApp {
   private zoomReadout!: HTMLSpanElement;
   private btnUndo!: HTMLButtonElement;
   private btnClearPins!: HTMLButtonElement;
+  private btnLoadInitial!: HTMLButtonElement;
+  private btnJsonLoadInitial!: HTMLButtonElement;
   private statusBarText!: HTMLSpanElement;
   private cursorCoordsText!: HTMLSpanElement;
   private selectedSummaryText!: HTMLSpanElement;
@@ -225,6 +229,7 @@ export class LandmarkPickerApp {
             <div class="lm-toolbar-group">
               <button id="lm-btn-undo" type="button" class="lm-btn" disabled>戻す (Undo)</button>
               <button id="lm-btn-clear-pins" type="button" class="lm-btn lm-btn-danger">ピン削除</button>
+              <button id="lm-btn-load-initial" type="button" class="lm-btn">仮配置（初期値）を読み込む</button>
             </div>
           </div>
 
@@ -271,6 +276,7 @@ export class LandmarkPickerApp {
                 <button id="lm-json-download" type="button" class="lm-btn">JSONダウンロード</button>
                 <button id="lm-json-file-btn" type="button" class="lm-btn">JSONファイル読込</button>
                 <button id="lm-json-paste-btn" type="button" class="lm-btn">貼付JSONを読込</button>
+                <button id="lm-json-load-initial" type="button" class="lm-btn">仮配置（初期値）を読み込む</button>
                 <button id="lm-json-reset" type="button" class="lm-btn lm-btn-danger">初期状態にリセット</button>
                 <input id="lm-input-json" type="file" accept=".json,application/json" hidden />
               </div>
@@ -303,6 +309,8 @@ export class LandmarkPickerApp {
     this.zoomReadout = q<HTMLSpanElement>('lm-zoom-value');
     this.btnUndo = q<HTMLButtonElement>('lm-btn-undo');
     this.btnClearPins = q<HTMLButtonElement>('lm-btn-clear-pins');
+    this.btnLoadInitial = q<HTMLButtonElement>('lm-btn-load-initial');
+    this.btnJsonLoadInitial = q<HTMLButtonElement>('lm-json-load-initial');
     this.statusBarText = q<HTMLSpanElement>('lm-status-text');
     this.cursorCoordsText = q<HTMLSpanElement>('lm-cursor-coords');
     this.selectedSummaryText = q<HTMLSpanElement>('lm-selected-summary');
@@ -395,6 +403,7 @@ export class LandmarkPickerApp {
 
     this.btnUndo.addEventListener('click', () => this.undo());
     this.btnClearPins.addEventListener('click', () => this.clearSelectedPins());
+    this.btnLoadInitial.addEventListener('click', () => void this.loadInitialProvisionalData());
 
     for (const tab of ['landmarks', 'mesh', 'json'] as SidebarTab[]) {
       this.tabButtons[tab].addEventListener('click', () => this.setActiveTab(tab));
@@ -424,6 +433,8 @@ export class LandmarkPickerApp {
     q('lm-json-paste-btn').addEventListener('click', () => {
       this.importJsonText(this.jsonTextarea.value);
     });
+
+    this.btnJsonLoadInitial.addEventListener('click', () => void this.loadInitialProvisionalData());
 
     q('lm-json-reset').addEventListener('click', () => {
       if (window.confirm('作業中のピン配置を破棄して初期プリセット状態に戻しますか？')) {
@@ -492,16 +503,30 @@ export class LandmarkPickerApp {
     this.setStatus(`${preset.name} を読み込み中...`);
 
     try {
-      const [img, cfgRes, measRes] = await Promise.all([
+      const [img, cfgRes, measRes, initialRes] = await Promise.all([
         loadHtmlImage(preset.imageUrl),
         fetch(preset.configUrl),
         preset.measurementUrl ? fetch(preset.measurementUrl) : Promise.resolve(null),
+        preset.initialLandmarksUrl ? fetch(preset.initialLandmarksUrl) : Promise.resolve(null),
       ]);
       if (!cfgRes.ok) {
         throw new Error(`設定JSONの取得に失敗しました (HTTP ${cfgRes.status})`);
       }
       const cfgRaw: unknown = await cfgRes.json();
       const measRaw: unknown = measRes && measRes.ok ? await measRes.json() : undefined;
+
+      let initialBlueprint: LandmarkBlueprint | null = null;
+      if (initialRes && initialRes.ok) {
+        const initialRaw: unknown = await initialRes.json();
+        const checked = validateLandmarkBlueprint(initialRaw);
+        if (checked.ok) {
+          initialBlueprint = checked.blueprint;
+        }
+      }
+      this.presetInitialBlueprint = initialBlueprint;
+      const noInitial = !initialBlueprint && !preset.initialLandmarksUrl;
+      this.btnLoadInitial.disabled = noInitial;
+      this.btnJsonLoadInitial.disabled = noInitial;
 
       const cal = parseMeasureConfigJson(cfgRaw, img.naturalWidth, img.naturalHeight, measRaw);
       cal.configPath = preset.configPath;
@@ -526,6 +551,14 @@ export class LandmarkPickerApp {
         this.meshBudget = { ...restored.meshBudget };
         this.selectedId = this.landmarks[0]?.id ?? null;
         this.setStatus(`前回の作業状態を復元しました（${this.landmarks.length}項目）。`);
+      } else if (initialBlueprint) {
+        this.landmarks = recalculateLandmarks(initialBlueprint.landmarks, cal);
+        this.meshBudget = { ...initialBlueprint.meshBudget };
+        this.selectedId = this.landmarks[0]?.id ?? null;
+        const confirmed = this.landmarks.filter((l) => l.world !== null).length;
+        this.setStatus(
+          `${preset.name} の仮配置を読み込みました（3D確定 ${confirmed}/${this.landmarks.length}）。各ピンをドラッグして微調整できます。`,
+        );
       } else {
         this.landmarks = createLandmarksFromTemplates(preset.templates);
         this.meshBudget = { ...preset.defaultMeshBudget };
@@ -543,6 +576,48 @@ export class LandmarkPickerApp {
       const msg = error instanceof Error ? error.message : 'プリセット読込に失敗しました';
       this.setStatus(msg, 'error');
     }
+  }
+
+  private async loadInitialProvisionalData(): Promise<void> {
+    if (!this.calibration) return;
+    let bp = this.presetInitialBlueprint;
+    if (!bp && this.activePreset.initialLandmarksUrl) {
+      try {
+        const res = await fetch(this.activePreset.initialLandmarksUrl);
+        if (res.ok) {
+          const raw: unknown = await res.json();
+          const checked = validateLandmarkBlueprint(raw);
+          if (checked.ok) {
+            bp = checked.blueprint;
+            this.presetInitialBlueprint = bp;
+          }
+        }
+      } catch {
+        // Handled cleanly below
+      }
+    }
+    if (!bp) {
+      const msg = 'このプリセットには仮配置データが用意されていません。';
+      this.setStatus(msg, 'warn');
+      this.setJsonFeedback(msg, 'error');
+      return;
+    }
+
+    this.pushUndoSnapshot();
+    this.landmarks = recalculateLandmarks(bp.landmarks, this.calibration);
+    this.meshBudget = { ...bp.meshBudget };
+    if (!this.selectedId || !this.landmarks.some((l) => l.id === this.selectedId)) {
+      this.selectedId = this.landmarks[0]?.id ?? null;
+    }
+
+    this.canvasController?.setState(this.landmarks, this.selectedId);
+    this.persistToStorage();
+    this.renderAll();
+
+    const confirmed = this.landmarks.filter((l) => l.world !== null).length;
+    const msg = `仮配置（初期値）を読み込みました（3D確定 ${confirmed}/${this.landmarks.length}）。戻す(Undo)で直前へ戻せます。`;
+    this.setStatus(msg);
+    this.setJsonFeedback(msg, 'success');
   }
 
   private applyStoredCalibrationOverrides(
@@ -1026,6 +1101,10 @@ export class LandmarkPickerApp {
     this.partFilter = this.partFilterSelect.value;
   }
 
+  private getHintForLandmark(entry: LandmarkEntry): string | undefined {
+    return getLandmarkHint(this.activePreset, entry.id) ?? (entry.notes?.trim() || undefined);
+  }
+
   private renderLandmarkList(): void {
     const filtered = this.landmarks.filter(
       (l) => this.partFilter === 'all' || l.part === this.partFilter,
@@ -1040,6 +1119,10 @@ export class LandmarkPickerApp {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lm-list-btn';
+      const hint = this.getHintForLandmark(entry);
+      if (hint) {
+        btn.title = `${entry.label}: ${hint}`;
+      }
       btn.addEventListener('click', () => {
         this.selectedId = entry.id;
         this.canvasController?.setState(this.landmarks, this.selectedId);
@@ -1139,6 +1222,8 @@ export class LandmarkPickerApp {
         <button id="lm-ed-delete-item" type="button" class="lm-btn lm-btn-danger lm-btn-xs">この項目を削除</button>
       </div>
 
+      <p id="lm-ed-hint" class="lm-editor-hint" hidden></p>
+
       <div class="lm-form-grid">
         <label class="lm-field">
           <span class="lm-label-sm">ID (英数字・_)</span>
@@ -1181,6 +1266,19 @@ export class LandmarkPickerApp {
       <div id="lm-ed-coords-box" class="lm-coords-box"></div>
     `;
 
+    const hintEl = this.selectedEditorEl.querySelector<HTMLParagraphElement>('#lm-ed-hint')!;
+    const updateHintEl = (): void => {
+      const hintText = this.getHintForLandmark(entry);
+      if (hintText) {
+        hintEl.textContent = `位置ガイド: ${hintText}`;
+        hintEl.hidden = false;
+      } else {
+        hintEl.textContent = '';
+        hintEl.hidden = true;
+      }
+    };
+    updateHintEl();
+
     const idInput = this.selectedEditorEl.querySelector<HTMLInputElement>('#lm-ed-id')!;
     const labelInput = this.selectedEditorEl.querySelector<HTMLInputElement>('#lm-ed-label')!;
     const partSelect = this.selectedEditorEl.querySelector<HTMLSelectElement>('#lm-ed-part-select')!;
@@ -1217,6 +1315,7 @@ export class LandmarkPickerApp {
       entry.id = nextId;
       this.selectedId = nextId;
       this.selectedEditorEl.dataset.editingId = nextId;
+      updateHintEl();
       this.canvasController?.setState(this.landmarks, this.selectedId);
       this.persistToStorage();
       this.renderLandmarkList();

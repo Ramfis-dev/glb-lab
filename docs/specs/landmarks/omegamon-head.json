@@ -1,0 +1,742 @@
+{
+  "schemaVersion": "1.0.0",
+  "target": "omegamon-head",
+  "recommendedOutputPath": "docs/specs/landmarks/omegamon-head.json",
+  "updatedAt": "2027-01-01T15:54:00.000Z",
+  "coordinateSystem": {
+    "forward": "+Z",
+    "up": "+Y",
+    "left": "+X",
+    "right": "-X",
+    "priority": [
+      "side(Y,Z)",
+      "front(X)",
+      "back(aux)"
+    ],
+    "symmetricConvention": "symmetric=true の場合、world.x は非負値(|x|)で保存し、メッシュ生成時に (+x, y, z) と (-x, y, z) のペアへ展開する。"
+  },
+  "source": {
+    "imagePath": "docs/ref/omegamon/head-3view.jpg",
+    "imageWidth": 2688,
+    "imageHeight": 1512,
+    "measureConfigName": "omegamon-head",
+    "measureConfigPath": "docs/specs/measure-configs/omegamon-head.json",
+    "worldRange": {
+      "yMin": 1.68,
+      "yMax": 2,
+      "referenceAxis": "y",
+      "worldHeight": 0.32
+    },
+    "views": {
+      "front": {
+        "crop": {
+          "x": 110,
+          "y": 225,
+          "width": 760,
+          "height": 895
+        },
+        "measureYRange": {
+          "top": 241,
+          "bottom": 1104
+        },
+        "spanPx": 863,
+        "centerRefPx": 489.5,
+        "centerRefSource": "measured",
+        "facing": null
+      },
+      "side": {
+        "crop": {
+          "x": 950,
+          "y": 225,
+          "width": 760,
+          "height": 895
+        },
+        "measureYRange": {
+          "top": 241,
+          "bottom": 1104
+        },
+        "spanPx": 863,
+        "centerRefPx": 1379.25,
+        "centerRefSource": "measured",
+        "facing": "+x"
+      },
+      "back": {
+        "crop": {
+          "x": 1810,
+          "y": 225,
+          "width": 765,
+          "height": 895
+        },
+        "measureYRange": {
+          "top": 241,
+          "bottom": 1104
+        },
+        "spanPx": 863,
+        "centerRefPx": 2198,
+        "centerRefSource": "measured",
+        "facing": null
+      }
+    }
+  },
+  "meshBudget": {
+    "baseControlVerticesTarget": 96,
+    "domeRadialSegments": 16,
+    "verticalRings": 10,
+    "maxTriangles": 4000,
+    "bevelWidthWorld": 0.0025,
+    "bevelSegments": 1,
+    "edgeControlStrategy": "bevel_and_split",
+    "subdivisionLevel": 0,
+    "notes": "AGENTS.md v2.1 準拠: 滑曲面はスムース、鋭角稜線は頂点スプリット/細ベベル制御。全体Catmull-Clark不使用。"
+  },
+  "landmarks": [
+    {
+      "id": "center_horn_tip",
+      "label": "中央ツノ先端",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 241,
+          "t": 1,
+          "worldX": 0,
+          "worldY": 2
+        },
+        "side": {
+          "px": 1653.5,
+          "py": 241,
+          "t": 1,
+          "worldY": 2,
+          "worldZ": 0.1017
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 2,
+        "z": 0.1017
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "center_horn_base_front",
+      "label": "中央ツノ付け根・前",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 713,
+          "t": 0.4531,
+          "worldX": 0,
+          "worldY": 1.825
+        },
+        "side": {
+          "px": 1646,
+          "py": 711,
+          "t": 0.4554,
+          "worldY": 1.8257,
+          "worldZ": 0.0989
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.8257,
+        "z": 0.0989
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": -0.0007,
+        "deltaMm": 0.7,
+        "deltaPx": 2,
+        "warning": false
+      }
+    },
+    {
+      "id": "center_horn_base_top",
+      "label": "中央ツノ付け根・上",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 584,
+          "t": 0.6025,
+          "worldX": 0,
+          "worldY": 1.8728
+        },
+        "side": {
+          "px": 1520,
+          "py": 584,
+          "t": 0.6025,
+          "worldY": 1.8728,
+          "worldZ": 0.0522
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.8728,
+        "z": 0.0522
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "dome_top",
+      "label": "後頭部ドーム頂点",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "smooth",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 516,
+          "t": 0.6813,
+          "worldX": 0,
+          "worldY": 1.898
+        },
+        "side": {
+          "px": 1350,
+          "py": 516,
+          "t": 0.6813,
+          "worldY": 1.898,
+          "worldZ": -0.0108
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.898,
+        "z": -0.0108
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "dome_back",
+      "label": "後頭部ドーム後端",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "smooth",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 772,
+          "t": 0.3847,
+          "worldX": 0,
+          "worldY": 1.8031
+        },
+        "side": {
+          "px": 1092,
+          "py": 772,
+          "t": 0.3847,
+          "worldY": 1.8031,
+          "worldZ": -0.1065
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.8031,
+        "z": -0.1065
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "brow_peak_center",
+      "label": "額の峰・V字ひさし中央",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 788,
+          "t": 0.3662,
+          "worldX": 0,
+          "worldY": 1.7972
+        },
+        "side": {
+          "px": 1685,
+          "py": 790,
+          "t": 0.3638,
+          "worldY": 1.7964,
+          "worldZ": 0.1134
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.7964,
+        "z": 0.1134
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0.0008,
+        "deltaMm": 0.8,
+        "deltaPx": 2,
+        "warning": false
+      }
+    },
+    {
+      "id": "brow_corner_outer",
+      "label": "V字ひさし外角",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 670,
+          "py": 722,
+          "t": 0.4426,
+          "worldX": 0.0669,
+          "worldY": 1.8216
+        },
+        "side": {
+          "px": 1378,
+          "py": 722,
+          "t": 0.4426,
+          "worldY": 1.8216,
+          "worldZ": -0.0005
+        }
+      },
+      "world": {
+        "x": 0.0669,
+        "y": 1.8216,
+        "z": -0.0005
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "eye_socket_inner",
+      "label": "眼窩・目頭",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 528,
+          "py": 812,
+          "t": 0.3384,
+          "worldX": 0.0143,
+          "worldY": 1.7883
+        },
+        "side": {
+          "px": 1585,
+          "py": 812,
+          "t": 0.3384,
+          "worldY": 1.7883,
+          "worldZ": 0.0763
+        }
+      },
+      "world": {
+        "x": 0.0143,
+        "y": 1.7883,
+        "z": 0.0763
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "eye_socket_outer",
+      "label": "眼窩・目尻",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 656,
+          "py": 738,
+          "t": 0.4241,
+          "worldX": 0.0617,
+          "worldY": 1.8157
+        },
+        "side": {
+          "px": 1394,
+          "py": 738,
+          "t": 0.4241,
+          "worldY": 1.8157,
+          "worldZ": 0.0055
+        }
+      },
+      "world": {
+        "x": 0.0617,
+        "y": 1.8157,
+        "z": 0.0055
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "eye_socket_top",
+      "label": "眼窩・上縁",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 590,
+          "py": 764,
+          "t": 0.394,
+          "worldX": 0.0373,
+          "worldY": 1.8061
+        },
+        "side": {
+          "px": 1485,
+          "py": 764,
+          "t": 0.394,
+          "worldY": 1.8061,
+          "worldZ": 0.0392
+        }
+      },
+      "world": {
+        "x": 0.0373,
+        "y": 1.8061,
+        "z": 0.0392
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "eye_socket_bottom",
+      "label": "眼窩・下縁",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 588,
+          "py": 828,
+          "t": 0.3198,
+          "worldX": 0.0365,
+          "worldY": 1.7823
+        },
+        "side": {
+          "px": 1485,
+          "py": 828,
+          "t": 0.3198,
+          "worldY": 1.7823,
+          "worldZ": 0.0392
+        }
+      },
+      "world": {
+        "x": 0.0365,
+        "y": 1.7823,
+        "z": 0.0392
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "cheek_corner",
+      "label": "頬ガード外角",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 648,
+          "py": 868,
+          "t": 0.2735,
+          "worldX": 0.0588,
+          "worldY": 1.7675
+        },
+        "side": {
+          "px": 1421,
+          "py": 868,
+          "t": 0.2735,
+          "worldY": 1.7675,
+          "worldZ": 0.0155
+        }
+      },
+      "world": {
+        "x": 0.0588,
+        "y": 1.7675,
+        "z": 0.0155
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "jaw_tip",
+      "label": "顎先",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 1104,
+          "t": 0,
+          "worldX": 0,
+          "worldY": 1.68
+        },
+        "side": {
+          "px": 1606,
+          "py": 1104,
+          "t": 0,
+          "worldY": 1.68,
+          "worldZ": 0.0841
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.68,
+        "z": 0.0841
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "jaw_guard_corner",
+      "label": "顎ガード下角",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 615,
+          "py": 1025,
+          "t": 0.0915,
+          "worldX": 0.0465,
+          "worldY": 1.7093
+        },
+        "side": {
+          "px": 1404,
+          "py": 1027,
+          "t": 0.0892,
+          "worldY": 1.7086,
+          "worldZ": 0.0092
+        }
+      },
+      "world": {
+        "x": 0.0465,
+        "y": 1.7086,
+        "z": 0.0092
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0.0007,
+        "deltaMm": 0.7,
+        "deltaPx": 2,
+        "warning": false
+      },
+      "notes": "2D正面/側面の下縁差(~6mm)を吸収しY揃え仮配置"
+    },
+    {
+      "id": "skirt_front_corner",
+      "label": "兜スカート前角",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 710,
+          "py": 980,
+          "t": 0.1437,
+          "worldX": 0.0818,
+          "worldY": 1.726
+        },
+        "side": {
+          "px": 1342,
+          "py": 982,
+          "t": 0.1414,
+          "worldY": 1.7252,
+          "worldZ": -0.0138
+        }
+      },
+      "world": {
+        "x": 0.0818,
+        "y": 1.7252,
+        "z": -0.0138
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0.0008,
+        "deltaMm": 0.8,
+        "deltaPx": 2,
+        "warning": false
+      },
+      "notes": "2D正面/側面の裾高さ差(~6.7mm)を吸収しY揃え仮配置"
+    },
+    {
+      "id": "skirt_side_outer",
+      "label": "兜スカート側面最外端",
+      "part": "helmet_core",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 781,
+          "py": 893,
+          "t": 0.2445,
+          "worldX": 0.1081,
+          "worldY": 1.7582
+        },
+        "side": {
+          "px": 1165,
+          "py": 893,
+          "t": 0.2445,
+          "worldY": 1.7582,
+          "worldZ": -0.0794
+        }
+      },
+      "world": {
+        "x": 0.1081,
+        "y": 1.7582,
+        "z": -0.0794
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "skirt_back_edge",
+      "label": "兜スカート後端",
+      "part": "helmet_core",
+      "symmetric": false,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 489.5,
+          "py": 875,
+          "t": 0.2654,
+          "worldX": 0,
+          "worldY": 1.7649
+        },
+        "side": {
+          "px": 1014,
+          "py": 875,
+          "t": 0.2654,
+          "worldY": 1.7649,
+          "worldZ": -0.1354
+        }
+      },
+      "world": {
+        "x": 0,
+        "y": 1.7649,
+        "z": -0.1354
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0,
+        "deltaMm": 0,
+        "deltaPx": 0,
+        "warning": false
+      }
+    },
+    {
+      "id": "gold_horn_base",
+      "label": "左右金ツノ付け根",
+      "part": "gold_horn",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 682,
+          "py": 646,
+          "t": 0.5307,
+          "worldX": 0.0714,
+          "worldY": 1.8498
+        },
+        "side": {
+          "px": 1294,
+          "py": 648,
+          "t": 0.5284,
+          "worldY": 1.8491,
+          "worldZ": -0.0316
+        }
+      },
+      "world": {
+        "x": 0.0714,
+        "y": 1.8491,
+        "z": -0.0316
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0.0007,
+        "deltaMm": 0.7,
+        "deltaPx": 2,
+        "warning": false
+      }
+    },
+    {
+      "id": "gold_horn_tip",
+      "label": "左右金ツノ先端",
+      "part": "gold_horn",
+      "symmetric": true,
+      "edgeType": "sharp",
+      "views": {
+        "front": {
+          "px": 825,
+          "py": 423,
+          "t": 0.7891,
+          "worldX": 0.1244,
+          "worldY": 1.9325
+        },
+        "side": {
+          "px": 1035,
+          "py": 425,
+          "t": 0.7868,
+          "worldY": 1.9318,
+          "worldZ": -0.1276
+        }
+      },
+      "world": {
+        "x": 0.1244,
+        "y": 1.9318,
+        "z": -0.1276
+      },
+      "yDiscrepancy": {
+        "deltaWorldY": 0.0007,
+        "deltaMm": 0.7,
+        "deltaPx": 2,
+        "warning": false
+      }
+    }
+  ]
+}

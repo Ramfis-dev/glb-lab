@@ -1118,6 +1118,21 @@ body {
   color: var(--text-secondary);
 }
 
+.lm-editor-hint {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  background: rgba(59, 130, 246, 0.11);
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.lm-editor-hint[hidden] {
+  display: none;
+}
+
 .lm-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
