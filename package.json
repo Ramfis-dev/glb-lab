@@ -7,13 +7,16 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "measure": "node scripts/measure-silhouette.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/three": "^0.188.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

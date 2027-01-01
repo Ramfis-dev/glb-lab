@@ -1,0 +1,238 @@
+{
+  "name": "omegamon-head",
+  "imagePath": "docs/ref/omegamon/head-3view.jpg",
+  "outputJsonPath": "docs/specs/measurements/omegamon-head.json",
+  "outputDebugImagePath": "docs/specs/measurements/omegamon-head-debug.png",
+  "sampleRows": 200,
+  "background": {
+    "rgb": [243, 243, 238],
+    "colorThreshold": 20,
+    "guidelineFilter": {
+      "enabled": true,
+      "maxVerticalThicknessPx": 5,
+      "maxSaturation": 18,
+      "minLuma": 145
+    },
+    "minComponentAreaPx": 200,
+    "floodFillBorders": ["top", "left", "right"]
+  },
+  "worldRange": {
+    "yMin": 1.68,
+    "yMax": 2.0,
+    "referenceAxis": "y"
+  },
+  "views": {
+    "front": {
+      "crop": { "x": 110, "y": 225, "width": 760, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_left",
+          "points": [
+            [110, 979],
+            [322, 979],
+            [319, 1020],
+            [307, 1058],
+            [296, 1068],
+            [338, 1110],
+            [110, 1110]
+          ]
+        },
+        {
+          "type": "polygon",
+          "label": "collar_right",
+          "points": [
+            [657, 979],
+            [870, 979],
+            [870, 1110],
+            [641, 1110],
+            [683, 1068],
+            [672, 1058],
+            [660, 1020]
+          ]
+        }
+      ]
+    },
+    "side": {
+      "facing": "+x",
+      "crop": { "x": 950, "y": 225, "width": 760, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_back",
+          "points": [
+            [950, 972],
+            [1142, 972],
+            [1132, 1005],
+            [1130, 1020],
+            [1374, 1110],
+            [950, 1110]
+          ]
+        }
+      ]
+    },
+    "back": {
+      "crop": { "x": 1810, "y": 225, "width": 765, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_back_u",
+          "points": [
+            [1810, 982],
+            [2029, 982],
+            [2027, 1025],
+            [2014, 1055],
+            [2135, 1075],
+            [2260, 1075],
+            [2382, 1055],
+            [2369, 1025],
+            [2367, 982],
+            [2575, 982],
+            [2575, 1120],
+            [1810, 1120]
+          ]
+        }
+      ]
+    }
+  },
+  "parts": [
+    {
+      "name": "helmet_core",
+      "description": "White armor helmet, center horn, cheeks, helmet skirt, and V-chin guard (excluding gold side horns, shoulder collar, and exposed black neck)",
+      "inheritViewExclusions": true,
+      "minComponentAreaPx": 50,
+      "views": {
+        "front": {
+          "roi": { "x": 185, "y": 236, "width": 610, "height": 874 },
+          "excludeRegions": [
+            {
+              "type": "polygon",
+              "label": "gold_horn_left",
+              "points": [
+                [185, 405],
+                [345, 405],
+                [322, 560],
+                [315, 595],
+                [313, 650],
+                [286, 676],
+                [185, 676]
+              ]
+            },
+            {
+              "type": "polygon",
+              "label": "gold_horn_right",
+              "points": [
+                [634, 405],
+                [795, 405],
+                [795, 676],
+                [693, 676],
+                [666, 650],
+                [664, 595],
+                [657, 560]
+              ]
+            },
+            {
+              "type": "polygon",
+              "label": "neck_left",
+              "points": [
+                [185, 979],
+                [352, 979],
+                [362, 1020],
+                [486, 1106],
+                [185, 1106]
+              ]
+            },
+            {
+              "type": "polygon",
+              "label": "neck_right",
+              "points": [
+                [627, 979],
+                [795, 979],
+                [795, 1106],
+                [493, 1106],
+                [617, 1020]
+              ]
+            }
+          ]
+        },
+        "side": {
+          "roi": { "x": 1000, "y": 236, "width": 700, "height": 874 },
+          "excludeRegions": [
+            {
+              "type": "polygon",
+              "label": "gold_horns_side",
+              "points": [
+                [1000, 405],
+                [1360, 405],
+                [1355, 514],
+                [1298, 518],
+                [1255, 532],
+                [1216, 552],
+                [1182, 576],
+                [1156, 598],
+                [1000, 598]
+              ]
+            },
+            {
+              "type": "polygon",
+              "label": "neck_side",
+              "points": [
+                [1000, 955],
+                [1142, 955],
+                [1190, 965],
+                [1260, 982],
+                [1345, 1005],
+                [1395, 1005],
+                [1403, 1040],
+                [1595, 1106],
+                [1000, 1106]
+              ]
+            }
+          ]
+        },
+        "back": {
+          "roi": { "x": 1880, "y": 236, "width": 635, "height": 874 },
+          "excludeRegions": [
+            {
+              "type": "polygon",
+              "label": "gold_horn_left",
+              "points": [
+                [1880, 405],
+                [2054, 405],
+                [2030, 560],
+                [2023, 595],
+                [2021, 650],
+                [1994, 676],
+                [1880, 676]
+              ]
+            },
+            {
+              "type": "polygon",
+              "label": "gold_horn_right",
+              "points": [
+                [2342, 405],
+                [2515, 405],
+                [2515, 676],
+                [2402, 676],
+                [2375, 650],
+                [2373, 595],
+                [2366, 560]
+              ]
+            },
+            {
+              "type": "rect",
+              "label": "neck_back",
+              "x": 1880,
+              "y": 976,
+              "width": 635,
+              "height": 135
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
