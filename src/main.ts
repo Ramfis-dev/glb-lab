@@ -8,6 +8,7 @@ import {
   type HeadViewAngle,
   type LightingPreset,
 } from './viewer/SceneViewer';
+import type { SubdivLevel } from './geometry/subdivision';
 import type { ModelInspection } from './viewer/inspect';
 
 type SourceKind = 'sphere' | 'omegamon-stub' | 'imported';
@@ -66,6 +67,9 @@ function bootstrap(): void {
   const btnHead3Quarter = getRequiredElement<HTMLButtonElement>('btn-head-3quarter');
   const btnHeadSide = getRequiredElement<HTMLButtonElement>('btn-head-side');
   const btnHeadBack = getRequiredElement<HTMLButtonElement>('btn-head-back');
+  const btnSubdiv0 = getRequiredElement<HTMLButtonElement>('btn-subdiv-0');
+  const btnSubdiv1 = getRequiredElement<HTMLButtonElement>('btn-subdiv-1');
+  const btnSubdiv2 = getRequiredElement<HTMLButtonElement>('btn-subdiv-2');
   const btnLightStudio = getRequiredElement<HTMLButtonElement>('btn-light-studio');
   const btnLightOutdoor = getRequiredElement<HTMLButtonElement>('btn-light-outdoor');
   const btnLightDramatic = getRequiredElement<HTMLButtonElement>('btn-light-dramatic');
@@ -326,6 +330,32 @@ function bootstrap(): void {
   bindHeadAngleButton(btnHead3Quarter, '3quarter', '斜め45°');
   bindHeadAngleButton(btnHeadSide, 'side', '側面');
   bindHeadAngleButton(btnHeadBack, 'back', '背面');
+
+  const subdivButtons: Record<SubdivLevel, HTMLButtonElement> = {
+    0: btnSubdiv0,
+    1: btnSubdiv1,
+    2: btnSubdiv2,
+  };
+  const applySubdiv = (level: SubdivLevel): void => {
+    const inspection = viewer.setSubdivLevel(level);
+    for (const lv of [0, 1, 2] as SubdivLevel[]) {
+      subdivButtons[lv].setAttribute('aria-pressed', String(lv === level));
+    }
+    if (inspection) {
+      renderInspection(inspection);
+    }
+    const suffix =
+      level === 0
+        ? '制御ケージ（GLB書出し時は常に Level 2）'
+        : level === 1
+          ? '細分化 1回（GLB書出し時は常に Level 2）'
+          : '本番細分化 2回';
+    setStatus(`細分化レベルを ${level} に切り替えました：${suffix}。`, 'neutral');
+  };
+
+  btnSubdiv0.addEventListener('click', () => applySubdiv(0));
+  btnSubdiv1.addEventListener('click', () => applySubdiv(1));
+  btnSubdiv2.addEventListener('click', () => applySubdiv(2));
 
   const lightingButtons: Record<LightingPreset, HTMLButtonElement> = {
     studio: btnLightStudio,

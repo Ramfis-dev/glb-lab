@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
+  applySubdivLevel,
+  DEFAULT_SUBDIV_LEVEL,
+  type SubdivLevel,
+} from '../geometry/subdivision';
+import {
   disposeObject3D,
   inspectModel,
   setWireframeOnObject,
@@ -148,6 +153,7 @@ export class SceneViewer {
   private activeModel: THREE.Object3D | null = null;
   private wireframeEnabled = false;
   private clayModeEnabled = false;
+  private subdivLevel: SubdivLevel = DEFAULT_SUBDIV_LEVEL;
   private lightingPreset: LightingPreset = 'studio';
   private keyLightAzimuthDeg = 40;
   private animationFrameId: number | null = null;
@@ -322,6 +328,7 @@ export class SceneViewer {
 
     this.activeModel = root;
     this.modelSlot.add(root);
+    applySubdivLevel(root, this.subdivLevel);
     this.applyMaterialEnvIntensities(root);
     setWireframeOnObject(root, this.wireframeEnabled);
 
@@ -337,6 +344,27 @@ export class SceneViewer {
 
   public getActiveModel(): THREE.Object3D | null {
     return this.activeModel;
+  }
+
+  public getSubdivLevel(): SubdivLevel {
+    return this.subdivLevel;
+  }
+
+  public setSubdivLevel(level: SubdivLevel): ModelInspection | null {
+    this.subdivLevel = level;
+    if (!this.activeModel) return null;
+
+    const wasClay = this.clayModeEnabled;
+    if (wasClay) {
+      this.restoreOriginalMaterials(this.activeModel);
+    }
+    applySubdivLevel(this.activeModel, level);
+    setWireframeOnObject(this.activeModel, this.wireframeEnabled);
+    const inspection = inspectModel(this.activeModel);
+    if (wasClay) {
+      this.applyClayMaterials(this.activeModel);
+    }
+    return inspection;
   }
 
   public setGridVisible(visible: boolean): void {
@@ -376,7 +404,8 @@ export class SceneViewer {
   }
 
   /**
-   * GLB 書き出し時にクレイオーバーライドが混入しないよう、一時的に元マテリアルへ復元して処理を実行する。
+   * GLB 書き出し時にクレイオーバーライドや低細分化レベルが混入しないよう、
+   * 一時的に元マテリアルかつ本番品質（Level 2）へ復元して処理を実行する。
    */
   public async withOriginalMaterials<T>(fn: (model: THREE.Object3D) => Promise<T>): Promise<T> {
     if (!this.activeModel) {
@@ -384,12 +413,22 @@ export class SceneViewer {
     }
     const model = this.activeModel;
     const wasClay = this.clayModeEnabled;
+    const prevLevel = this.subdivLevel;
+    const needsSubdivRestore = prevLevel !== DEFAULT_SUBDIV_LEVEL;
+
     if (wasClay) {
       this.restoreOriginalMaterials(model);
+    }
+    if (needsSubdivRestore) {
+      applySubdivLevel(model, DEFAULT_SUBDIV_LEVEL);
     }
     try {
       return await fn(model);
     } finally {
+      if (needsSubdivRestore && this.activeModel === model) {
+        applySubdivLevel(model, prevLevel);
+        setWireframeOnObject(model, this.wireframeEnabled);
+      }
       if (wasClay && this.activeModel === model) {
         this.applyClayMaterials(model);
       }
