@@ -8,6 +8,8 @@ import {
   type ModelInspection,
 } from './inspect';
 
+export type HeadViewAngle = 'front' | '3quarter' | 'side' | 'back';
+
 interface CameraState {
   position: THREE.Vector3;
   target: THREE.Vector3;
@@ -27,8 +29,14 @@ export class SceneViewer {
   private readonly envRenderTarget: THREE.WebGLRenderTarget;
   private readonly resizeObserver: ResizeObserver;
 
+  private readonly clayMainMaterial: THREE.MeshStandardMaterial;
+  private readonly clayEyeWhiteMaterial: THREE.MeshStandardMaterial;
+  private readonly clayEyeIrisMaterial: THREE.MeshStandardMaterial;
+  private readonly originalMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+
   private activeModel: THREE.Object3D | null = null;
   private wireframeEnabled = false;
+  private clayModeEnabled = false;
   private animationFrameId: number | null = null;
   private disposed = false;
 
@@ -78,6 +86,25 @@ export class SceneViewer {
     roomEnv.dispose();
     pmrem.dispose();
 
+    this.clayMainMaterial = new THREE.MeshStandardMaterial({
+      name: 'viewer_clay_main',
+      color: 0xcccccc,
+      roughness: 0.65,
+      metalness: 0.0,
+    });
+    this.clayEyeWhiteMaterial = new THREE.MeshStandardMaterial({
+      name: 'viewer_clay_eye_white',
+      color: 0xdadada,
+      roughness: 0.6,
+      metalness: 0.0,
+    });
+    this.clayEyeIrisMaterial = new THREE.MeshStandardMaterial({
+      name: 'viewer_clay_eye_iris',
+      color: 0x9c9c9c,
+      roughness: 0.65,
+      metalness: 0.0,
+    });
+
     const hemiLight = new THREE.HemisphereLight(0xf2f6ff, 0x1e2536, 0.35);
     this.scene.add(hemiLight);
 
@@ -122,6 +149,7 @@ export class SceneViewer {
 
   public setModel(root: THREE.Object3D): ModelInspection {
     if (this.activeModel) {
+      this.restoreOriginalMaterials(this.activeModel);
       this.modelSlot.remove(this.activeModel);
       disposeObject3D(this.activeModel);
       this.activeModel = null;
@@ -132,6 +160,11 @@ export class SceneViewer {
     setWireframeOnObject(root, this.wireframeEnabled);
 
     const inspection = inspectModel(root);
+
+    if (this.clayModeEnabled) {
+      this.applyClayMaterials(root);
+    }
+
     this.frameActiveModel();
     return inspection;
   }
@@ -146,8 +179,54 @@ export class SceneViewer {
 
   public setWireframe(enabled: boolean): void {
     this.wireframeEnabled = enabled;
+    this.clayMainMaterial.wireframe = enabled;
+    this.clayEyeWhiteMaterial.wireframe = enabled;
+    this.clayEyeIrisMaterial.wireframe = enabled;
     if (this.activeModel) {
-      setWireframeOnObject(this.activeModel, enabled);
+      if (this.clayModeEnabled) {
+        this.restoreOriginalMaterials(this.activeModel);
+        setWireframeOnObject(this.activeModel, enabled);
+        this.applyClayMaterials(this.activeModel);
+      } else {
+        setWireframeOnObject(this.activeModel, enabled);
+      }
+    }
+  }
+
+  public setClayMode(enabled: boolean): void {
+    if (this.clayModeEnabled === enabled) return;
+    this.clayModeEnabled = enabled;
+    this.clayMainMaterial.wireframe = this.wireframeEnabled;
+    this.clayEyeWhiteMaterial.wireframe = this.wireframeEnabled;
+    this.clayEyeIrisMaterial.wireframe = this.wireframeEnabled;
+
+    if (!this.activeModel) return;
+    if (enabled) {
+      this.applyClayMaterials(this.activeModel);
+    } else {
+      this.restoreOriginalMaterials(this.activeModel);
+      setWireframeOnObject(this.activeModel, this.wireframeEnabled);
+    }
+  }
+
+  /**
+   * GLB 書き出し時にクレイオーバーライドが混入しないよう、一時的に元マテリアルへ復元して処理を実行する。
+   */
+  public async withOriginalMaterials<T>(fn: (model: THREE.Object3D) => Promise<T>): Promise<T> {
+    if (!this.activeModel) {
+      throw new Error('モデルが読み込まれていません');
+    }
+    const model = this.activeModel;
+    const wasClay = this.clayModeEnabled;
+    if (wasClay) {
+      this.restoreOriginalMaterials(model);
+    }
+    try {
+      return await fn(model);
+    } finally {
+      if (wasClay && this.activeModel === model) {
+        this.applyClayMaterials(model);
+      }
     }
   }
 
@@ -158,21 +237,10 @@ export class SceneViewer {
   }
 
   public focusOnHead(targetY = 1.80): void {
-    const aspect = Math.max(this.camera.aspect, 0.5);
-    const baseDistance = 0.72;
-    const distance = aspect < 1 ? baseDistance / Math.max(aspect, 0.68) : baseDistance;
-    const target = new THREE.Vector3(0, targetY, 0.01);
-    const viewDir = new THREE.Vector3(0.36, 0.10, 0.927).normalize();
-
-    this.camera.near = 0.01;
-    this.camera.updateProjectionMatrix();
-    this.controls.minDistance = 0.16;
-    this.camera.position.copy(target).addScaledVector(viewDir, distance);
-    this.controls.target.copy(target);
-    this.controls.update();
+    this.setHeadView('3quarter', targetY);
   }
 
-  public setHeadView(angle: 'front' | 'side' | 'back', targetY = 1.80): void {
+  public setHeadView(angle: HeadViewAngle, targetY = 1.80): void {
     const aspect = Math.max(this.camera.aspect, 0.5);
     const baseDistance = 0.72;
     const distance = aspect < 1 ? baseDistance / Math.max(aspect, 0.68) : baseDistance;
@@ -182,6 +250,10 @@ export class SceneViewer {
     if (angle === 'front') {
       target = new THREE.Vector3(0, targetY, 0.01);
       viewDir = new THREE.Vector3(0, 0.02, 1).normalize();
+    } else if (angle === '3quarter') {
+      // 斜め45度（docs/ref/omegamon/head-3quarter.jpg 準拠アングル）
+      target = new THREE.Vector3(0, targetY, 0.0);
+      viewDir = new THREE.Vector3(-0.707, 0.08, 0.707).normalize();
     } else if (angle === 'side') {
       // -X 側から +X を向き、+Z（顔前方）が画面右を向く側面ビュー（3面図 SIDE VIEW 準拠）
       target = new THREE.Vector3(0, targetY, 0.0);
@@ -212,11 +284,15 @@ export class SceneViewer {
     this.controls.dispose();
 
     if (this.activeModel) {
+      this.restoreOriginalMaterials(this.activeModel);
       this.modelSlot.remove(this.activeModel);
       disposeObject3D(this.activeModel);
       this.activeModel = null;
     }
 
+    this.clayMainMaterial.dispose();
+    this.clayEyeWhiteMaterial.dispose();
+    this.clayEyeIrisMaterial.dispose();
     this.envRenderTarget.dispose();
     this.grid.geometry.dispose();
     const gridMat = this.grid.material;
@@ -228,6 +304,42 @@ export class SceneViewer {
 
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  private pickClayMaterial(original: THREE.Material): THREE.Material {
+    if (original.name === 'armor_eye_white') {
+      return this.clayEyeWhiteMaterial;
+    }
+    if (original.name === 'armor_eye_iris' || original.name === 'armor_eye_dark') {
+      return this.clayEyeIrisMaterial;
+    }
+    return this.clayMainMaterial;
+  }
+
+  private applyClayMaterials(root: THREE.Object3D): void {
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      if (!this.originalMaterials.has(obj)) {
+        this.originalMaterials.set(obj, obj.material);
+      }
+      const orig = this.originalMaterials.get(obj)!;
+      if (Array.isArray(orig)) {
+        obj.material = orig.map((m) => this.pickClayMaterial(m));
+      } else {
+        obj.material = this.pickClayMaterial(orig);
+      }
+    });
+  }
+
+  private restoreOriginalMaterials(root: THREE.Object3D): void {
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const orig = this.originalMaterials.get(obj);
+      if (orig !== undefined) {
+        obj.material = orig;
+        this.originalMaterials.delete(obj);
+      }
+    });
   }
 
   private frameActiveModel(): void {

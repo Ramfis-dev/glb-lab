@@ -7,13 +7,13 @@ PCのC++ビルド環境を使わず、スマートフォン・タブレット・
 - 初期表示でUV球（足元 `y=0`、基本PBRマテリアル `MeshStandardMaterial`）を生成して表示
 - 「GLBをダウンロード」ボタンで `sphere.glb` をバイナリGLB形式で保存
 - ドラッグ&ドロップまたはファイル選択で任意の `.glb` を読み込んで再表示
-- 最小HUD: OrbitControls、グリッド表示切替、ワイヤーフレーム表示切替、Head 視点（頭部フォーカス）、視点リセット、メッシュ / マテリアル一覧、ノード数・`minY` 表示
-- オメガモン比率確認用ブロックモデル（`OMEGAMON_DIMS` 定義、全高 `2.00`、足底 `y=0.00`、`+Z` 前方、右腕 `-X` ガルルキャノン / 青肩球体、左腕 `+X` グレイソード / 金肩球体、頭部＋首元は本造形済み）への切替と `omegamon-blockout.glb` 書き出し
+- 最小HUD: OrbitControls、グリッド表示切替、ワイヤーフレーム表示切替、クレイ表示切替、頭部4アングル（正面 / 斜め45° / 側面 / 背面）、視点リセット、メッシュ / マテリアル一覧、ノード数・`minY` 表示
+- オメガモン比率確認用ブロックモデル（`OMEGAMON_DIMS` 定義、全高 `2.00`、足底 `y=0.00`、`+Z` 前方、右腕 `-X` ガルルキャノン / 青肩球体、左腕 `+X` グレイソード / 金肩球体、頭部＋首元は一体メッシュ化＋凹型眼窩＋球体眼球）への切替と `omegamon-blockout.glb` 書き出し
 
 ## ディレクトリ構成
 
 - `src/builders/sphere.ts`: 最小のUV球ビルダー
-- `src/builders/omegamonHead.ts`: オメガモン頭部＋首元の本造形ビルダー（鋭角兜、3本ツノ、目・アイソケット、牙・縦スリット顎、青い稲妻、5段テープ首元）
+- `src/builders/omegamonHead.ts`: オメガモン頭部＋首元の一体メッシュビルダー（法線制御・連続UV・凹型3D眼窩・球体眼球・3本ツノ・牙・5段テープ首元）
 - `src/builders/omegamonParts.ts`: オメガモン比率確認用ブロックモデル（`OMEGAMON_DIMS`、GaleFang互換 `armor_*` / `cape_*` 共有マテリアルと頭部・胴体・脚部・左右武装・マントの Group/Node 階層）
 - `src/glb/exporter.ts`: `GLTFExporter` を用いたGLB書き出しとモバイル向けダウンロード処理
 - `src/glb/loader.ts`: `GLTFLoader` を用いたGLB/GLTF読み込み処理

@@ -102,16 +102,24 @@
               >
                 ワイヤーフレーム
               </button>
-              <button id="btn-focus-head" type="button" class="btn">
-                Head 視点
+              <button
+                id="btn-toggle-clay"
+                type="button"
+                class="btn btn-toggle"
+                aria-pressed="false"
+              >
+                クレイ表示
               </button>
               <button id="btn-reset-view" type="button" class="btn">
                 視点リセット
               </button>
             </div>
-            <div class="head-angle-grid" role="group" aria-label="頭部3アングル切替">
+            <div class="head-angle-grid" role="group" aria-label="頭部4アングル切替">
               <button id="btn-head-front" type="button" class="btn btn-compact">
                 正面
+              </button>
+              <button id="btn-head-3quarter" type="button" class="btn btn-compact">
+                斜め45°
               </button>
               <button id="btn-head-side" type="button" class="btn btn-compact">
                 側面

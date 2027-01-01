@@ -3,7 +3,7 @@ import { buildOmegamonPartsStub } from './builders/omegamonParts';
 import { buildSphereModel } from './builders/sphere';
 import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
 import { loadGlbFromFile } from './glb/loader';
-import { SceneViewer } from './viewer/SceneViewer';
+import { SceneViewer, type HeadViewAngle } from './viewer/SceneViewer';
 import type { ModelInspection } from './viewer/inspect';
 
 type SourceKind = 'sphere' | 'omegamon-stub' | 'imported';
@@ -57,8 +57,9 @@ function bootstrap(): void {
   const btnSourceOmegamon = getRequiredElement<HTMLButtonElement>('btn-source-omegamon');
   const btnToggleGrid = getRequiredElement<HTMLButtonElement>('btn-toggle-grid');
   const btnToggleWireframe = getRequiredElement<HTMLButtonElement>('btn-toggle-wireframe');
-  const btnFocusHead = getRequiredElement<HTMLButtonElement>('btn-focus-head');
+  const btnToggleClay = getRequiredElement<HTMLButtonElement>('btn-toggle-clay');
   const btnHeadFront = getRequiredElement<HTMLButtonElement>('btn-head-front');
+  const btnHead3Quarter = getRequiredElement<HTMLButtonElement>('btn-head-3quarter');
   const btnHeadSide = getRequiredElement<HTMLButtonElement>('btn-head-side');
   const btnHeadBack = getRequiredElement<HTMLButtonElement>('btn-head-back');
   const btnResetView = getRequiredElement<HTMLButtonElement>('btn-reset-view');
@@ -73,6 +74,7 @@ function bootstrap(): void {
 
   let gridVisible = true;
   let wireframeEnabled = false;
+  let clayEnabled = false;
   let activeSource: SourceKind = 'sphere';
   let exportFileName = 'sphere.glb';
   let dragDepth = 0;
@@ -233,7 +235,7 @@ function bootstrap(): void {
     setStatus(`${exportFileName} を書き出し中...`, 'neutral');
 
     try {
-      const blob = await exportObjectToGlb(activeModel);
+      const blob = await viewer.withOriginalMaterials((model) => exportObjectToGlb(model));
       triggerBlobDownload(blob, exportFileName);
       setStatus(
         `${exportFileName} をダウンロードしました（${formatBytes(blob.size)}）。`,
@@ -281,25 +283,27 @@ function bootstrap(): void {
     btnToggleWireframe.setAttribute('aria-pressed', String(wireframeEnabled));
   });
 
+  btnToggleClay.addEventListener('click', () => {
+    clayEnabled = !clayEnabled;
+    viewer.setClayMode(clayEnabled);
+    btnToggleClay.setAttribute('aria-pressed', String(clayEnabled));
+    setStatus(
+      clayEnabled
+        ? 'クレイ表示を ON にしました（GLB書き出しは元マテリアルを保持）。'
+        : 'クレイ表示を OFF にしました。',
+      'neutral',
+    );
+  });
+
   const ensureOmegamonVisible = (): void => {
     if (activeSource === 'sphere') {
       showOmegamonStub();
     }
   };
 
-  btnFocusHead.addEventListener('click', () => {
-    ensureOmegamonVisible();
-    const targetY = 1.80;
-    viewer.focusOnHead(targetY);
-    setStatus(
-      `頭部フォーカス視点へ移動しました（targetY=${formatNumber(targetY)}）。`,
-      'neutral',
-    );
-  });
-
   const bindHeadAngleButton = (
     button: HTMLButtonElement,
-    angle: 'front' | 'side' | 'back',
+    angle: HeadViewAngle,
     label: string,
   ): void => {
     button.addEventListener('click', () => {
@@ -310,6 +314,7 @@ function bootstrap(): void {
   };
 
   bindHeadAngleButton(btnHeadFront, 'front', '正面');
+  bindHeadAngleButton(btnHead3Quarter, '3quarter', '斜め45°');
   bindHeadAngleButton(btnHeadSide, 'side', '側面');
   bindHeadAngleButton(btnHeadBack, 'back', '背面');
 
