@@ -130,6 +130,52 @@
             </div>
           </section>
 
+          <section class="section" aria-label="照明設定">
+            <div class="section-label">照明</div>
+            <div class="segmented segmented-3" role="group" aria-label="照明プリセット切替">
+              <button
+                id="btn-light-studio"
+                type="button"
+                class="seg-btn"
+                aria-pressed="true"
+              >
+                スタジオ
+              </button>
+              <button
+                id="btn-light-outdoor"
+                type="button"
+                class="seg-btn"
+                aria-pressed="false"
+              >
+                屋外
+              </button>
+              <button
+                id="btn-light-dramatic"
+                type="button"
+                class="seg-btn"
+                aria-pressed="false"
+              >
+                ドラマ
+              </button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="slider-light-azimuth">キーライト方位</label>
+                <span id="light-azimuth-value" class="slider-value">40°</span>
+              </div>
+              <input
+                id="slider-light-azimuth"
+                class="range-slider"
+                type="range"
+                min="0"
+                max="360"
+                step="1"
+                value="40"
+                aria-label="キーライト方位角"
+              />
+            </div>
+          </section>
+
           <p id="status-message" class="status-message" role="status" aria-live="polite">
             初期球体を生成しました（足元 y=0）。
           </p>

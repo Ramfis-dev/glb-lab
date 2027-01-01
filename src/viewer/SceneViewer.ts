@@ -9,10 +9,116 @@ import {
 } from './inspect';
 
 export type HeadViewAngle = 'front' | '3quarter' | 'side' | 'back';
+export type LightingPreset = 'studio' | 'outdoor' | 'dramatic';
 
 interface CameraState {
   position: THREE.Vector3;
   target: THREE.Vector3;
+}
+
+interface LightingPresetConfig {
+  background: number;
+  exposure: number;
+  envIntensity: number;
+  hemiSky: number;
+  hemiGround: number;
+  hemiIntensity: number;
+  keyColor: number;
+  keyIntensity: number;
+  keyElevationDeg: number;
+  fillColor: number;
+  fillIntensity: number;
+  fillPos: [number, number, number];
+  rimColor: number;
+  rimIntensity: number;
+  rimPos: [number, number, number];
+}
+
+const LIGHTING_PRESETS: Record<LightingPreset, LightingPresetConfig> = {
+  studio: {
+    background: 0x131720,
+    exposure: 0.96,
+    envIntensity: 0.65,
+    hemiSky: 0xf2f6ff,
+    hemiGround: 0x222a3a,
+    hemiIntensity: 0.42,
+    keyColor: 0xfffdf8,
+    keyIntensity: 1.45,
+    keyElevationDeg: 42,
+    fillColor: 0xb8d0f2,
+    fillIntensity: 0.45,
+    fillPos: [-3.4, 2.4, 2.4],
+    rimColor: 0xdbeafe,
+    rimIntensity: 0.72,
+    rimPos: [-1.6, 3.2, -3.8],
+  },
+  outdoor: {
+    background: 0x1f3042,
+    exposure: 1.02,
+    envIntensity: 0.58,
+    hemiSky: 0xaadfff,
+    hemiGround: 0x4b7a38,
+    hemiIntensity: 0.85,
+    keyColor: 0xfff4dc,
+    keyIntensity: 2.15,
+    keyElevationDeg: 52,
+    fillColor: 0x9fd0ff,
+    fillIntensity: 0.25,
+    fillPos: [-3.2, 2.6, 2.0],
+    rimColor: 0xfff3d4,
+    rimIntensity: 0.28,
+    rimPos: [0.0, 2.8, -4.0],
+  },
+  dramatic: {
+    background: 0x0a0d14,
+    exposure: 0.98,
+    envIntensity: 0.42,
+    hemiSky: 0x627ea8,
+    hemiGround: 0x0c101a,
+    hemiIntensity: 0.16,
+    keyColor: 0xfff6ea,
+    keyIntensity: 2.05,
+    keyElevationDeg: 32,
+    fillColor: 0x3b527a,
+    fillIntensity: 0.12,
+    fillPos: [-3.4, 1.8, 2.2],
+    rimColor: 0x8fd4ff,
+    rimIntensity: 1.75,
+    rimPos: [-1.4, 2.8, -3.6],
+  },
+};
+
+const KEY_LIGHT_RADIUS = 5.5;
+
+function resolveEnvMapIntensity(material: THREE.Material): number | null {
+  const name = material.name;
+  if (
+    name === 'armor_gold' ||
+    name === 'armor_silver' ||
+    name === 'armor_gunmetal' ||
+    name.startsWith('weapon_')
+  ) {
+    return 1.65;
+  }
+  if (name === 'armor_eye_ball') {
+    return 1.35;
+  }
+  if (name === 'armor_jewel') {
+    return 1.4;
+  }
+  if (name === 'armor_white' || name === 'armor_blue' || name === 'armor_orange') {
+    return 0.95;
+  }
+  if (name === 'armor_black_tape') {
+    return 0.20;
+  }
+  if (name === 'armor_eye_dark') {
+    return 0.05;
+  }
+  if (name.startsWith('cape_')) {
+    return 0.22;
+  }
+  return null;
 }
 
 /**
@@ -29,6 +135,11 @@ export class SceneViewer {
   private readonly envRenderTarget: THREE.WebGLRenderTarget;
   private readonly resizeObserver: ResizeObserver;
 
+  private readonly hemiLight: THREE.HemisphereLight;
+  private readonly keyLight: THREE.DirectionalLight;
+  private readonly fillLight: THREE.DirectionalLight;
+  private readonly rimLight: THREE.DirectionalLight;
+
   private readonly clayMainMaterial: THREE.MeshStandardMaterial;
   private readonly clayEyeWhiteMaterial: THREE.MeshStandardMaterial;
   private readonly clayEyeIrisMaterial: THREE.MeshStandardMaterial;
@@ -37,6 +148,8 @@ export class SceneViewer {
   private activeModel: THREE.Object3D | null = null;
   private wireframeEnabled = false;
   private clayModeEnabled = false;
+  private lightingPreset: LightingPreset = 'studio';
+  private keyLightAzimuthDeg = 40;
   private animationFrameId: number | null = null;
   private disposed = false;
 
@@ -49,7 +162,7 @@ export class SceneViewer {
     this.container = container;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x131720);
+    this.scene.background = new THREE.Color(LIGHTING_PRESETS.studio.background);
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
@@ -65,7 +178,7 @@ export class SceneViewer {
     this.renderer.setSize(width, height);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.toneMappingExposure = LIGHTING_PRESETS.studio.exposure;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -82,7 +195,7 @@ export class SceneViewer {
     const roomEnv = new RoomEnvironment();
     this.envRenderTarget = pmrem.fromScene(roomEnv, 0.04);
     this.scene.environment = this.envRenderTarget.texture;
-    this.scene.environmentIntensity = 0.45;
+    this.scene.environmentIntensity = LIGHTING_PRESETS.studio.envIntensity;
     roomEnv.dispose();
     pmrem.dispose();
 
@@ -91,39 +204,47 @@ export class SceneViewer {
       color: 0xcccccc,
       roughness: 0.65,
       metalness: 0.0,
+      envMapIntensity: 0.35,
     });
     this.clayEyeWhiteMaterial = new THREE.MeshStandardMaterial({
       name: 'viewer_clay_eye_white',
       color: 0xdadada,
       roughness: 0.6,
       metalness: 0.0,
+      envMapIntensity: 0.35,
     });
     this.clayEyeIrisMaterial = new THREE.MeshStandardMaterial({
       name: 'viewer_clay_eye_iris',
       color: 0x9c9c9c,
       roughness: 0.65,
       metalness: 0.0,
+      envMapIntensity: 0.35,
     });
 
-    const hemiLight = new THREE.HemisphereLight(0xf2f6ff, 0x1e2536, 0.35);
-    this.scene.add(hemiLight);
+    this.hemiLight = new THREE.HemisphereLight(0xf2f6ff, 0x222a3a, 0.42);
+    this.scene.add(this.hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    keyLight.position.set(3.2, 4.8, 3.8);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 20;
-    keyLight.shadow.camera.left = -3;
-    keyLight.shadow.camera.right = 3;
-    keyLight.shadow.camera.top = 3;
-    keyLight.shadow.camera.bottom = -3;
-    keyLight.shadow.bias = -0.0005;
-    this.scene.add(keyLight);
+    this.keyLight = new THREE.DirectionalLight(0xfffdf8, 1.45);
+    this.keyLight.castShadow = true;
+    this.keyLight.shadow.mapSize.set(2048, 2048);
+    this.keyLight.shadow.camera.near = 0.5;
+    this.keyLight.shadow.camera.far = 20;
+    this.keyLight.shadow.camera.left = -3;
+    this.keyLight.shadow.camera.right = 3;
+    this.keyLight.shadow.camera.top = 3;
+    this.keyLight.shadow.camera.bottom = -3;
+    this.keyLight.shadow.bias = -0.0005;
+    this.keyLight.target.position.set(0, 1.1, 0);
+    this.scene.add(this.keyLight);
+    this.scene.add(this.keyLight.target);
 
-    const fillLight = new THREE.DirectionalLight(0xb8ccee, 0.3);
-    fillLight.position.set(-3, 2.2, -3);
-    this.scene.add(fillLight);
+    this.fillLight = new THREE.DirectionalLight(0xb8d0f2, 0.45);
+    this.scene.add(this.fillLight);
+
+    this.rimLight = new THREE.DirectionalLight(0xdbeafe, 0.72);
+    this.scene.add(this.rimLight);
+
+    this.setLightingPreset('studio');
 
     this.grid = new THREE.GridHelper(10, 10, 0x4b5568, 0x28303e);
     this.grid.position.y = 0;
@@ -147,6 +268,50 @@ export class SceneViewer {
     this.startLoop();
   }
 
+  public setLightingPreset(preset: LightingPreset): void {
+    this.lightingPreset = preset;
+    const cfg = LIGHTING_PRESETS[preset];
+
+    if (this.scene.background instanceof THREE.Color) {
+      this.scene.background.setHex(cfg.background);
+    } else {
+      this.scene.background = new THREE.Color(cfg.background);
+    }
+    this.renderer.toneMappingExposure = cfg.exposure;
+    this.scene.environmentIntensity = cfg.envIntensity;
+
+    this.hemiLight.color.setHex(cfg.hemiSky);
+    this.hemiLight.groundColor.setHex(cfg.hemiGround);
+    this.hemiLight.intensity = cfg.hemiIntensity;
+
+    this.keyLight.color.setHex(cfg.keyColor);
+    this.keyLight.intensity = cfg.keyIntensity;
+
+    this.fillLight.color.setHex(cfg.fillColor);
+    this.fillLight.intensity = cfg.fillIntensity;
+    this.fillLight.position.set(cfg.fillPos[0], cfg.fillPos[1], cfg.fillPos[2]);
+
+    this.rimLight.color.setHex(cfg.rimColor);
+    this.rimLight.intensity = cfg.rimIntensity;
+    this.rimLight.position.set(cfg.rimPos[0], cfg.rimPos[1], cfg.rimPos[2]);
+
+    this.updateKeyLightPosition();
+  }
+
+  public getLightingPreset(): LightingPreset {
+    return this.lightingPreset;
+  }
+
+  public setKeyLightAzimuth(degrees: number): void {
+    const normalized = ((degrees % 360) + 360) % 360;
+    this.keyLightAzimuthDeg = normalized;
+    this.updateKeyLightPosition();
+  }
+
+  public getKeyLightAzimuth(): number {
+    return this.keyLightAzimuthDeg;
+  }
+
   public setModel(root: THREE.Object3D): ModelInspection {
     if (this.activeModel) {
       this.restoreOriginalMaterials(this.activeModel);
@@ -157,6 +322,7 @@ export class SceneViewer {
 
     this.activeModel = root;
     this.modelSlot.add(root);
+    this.applyMaterialEnvIntensities(root);
     setWireframeOnObject(root, this.wireframeEnabled);
 
     const inspection = inspectModel(root);
@@ -306,8 +472,39 @@ export class SceneViewer {
     this.renderer.domElement.remove();
   }
 
+  private updateKeyLightPosition(): void {
+    const cfg = LIGHTING_PRESETS[this.lightingPreset];
+    const az = THREE.MathUtils.degToRad(this.keyLightAzimuthDeg);
+    const el = THREE.MathUtils.degToRad(cfg.keyElevationDeg);
+    const cosEl = Math.cos(el);
+    this.keyLight.position.set(
+      Math.sin(az) * cosEl * KEY_LIGHT_RADIUS,
+      Math.sin(el) * KEY_LIGHT_RADIUS + 1.0,
+      Math.cos(az) * cosEl * KEY_LIGHT_RADIUS,
+    );
+    this.keyLight.target.position.set(0, 1.1, 0);
+    this.keyLight.target.updateMatrixWorld();
+  }
+
+  private applyMaterialEnvIntensities(root: THREE.Object3D): void {
+    const seen = new Set<THREE.Material>();
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (!mat || seen.has(mat)) continue;
+        seen.add(mat);
+        if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
+        const targetIntensity = resolveEnvMapIntensity(mat);
+        if (targetIntensity !== null) {
+          mat.envMapIntensity = targetIntensity;
+        }
+      }
+    });
+  }
+
   private pickClayMaterial(original: THREE.Material): THREE.Material {
-    if (original.name === 'armor_eye_white') {
+    if (original.name === 'armor_eye_ball' || original.name === 'armor_eye_white') {
       return this.clayEyeWhiteMaterial;
     }
     if (original.name === 'armor_eye_iris' || original.name === 'armor_eye_dark') {

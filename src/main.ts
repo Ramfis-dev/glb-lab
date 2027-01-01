@@ -3,7 +3,11 @@ import { buildOmegamonPartsStub } from './builders/omegamonParts';
 import { buildSphereModel } from './builders/sphere';
 import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
 import { loadGlbFromFile } from './glb/loader';
-import { SceneViewer, type HeadViewAngle } from './viewer/SceneViewer';
+import {
+  SceneViewer,
+  type HeadViewAngle,
+  type LightingPreset,
+} from './viewer/SceneViewer';
 import type { ModelInspection } from './viewer/inspect';
 
 type SourceKind = 'sphere' | 'omegamon-stub' | 'imported';
@@ -62,6 +66,11 @@ function bootstrap(): void {
   const btnHead3Quarter = getRequiredElement<HTMLButtonElement>('btn-head-3quarter');
   const btnHeadSide = getRequiredElement<HTMLButtonElement>('btn-head-side');
   const btnHeadBack = getRequiredElement<HTMLButtonElement>('btn-head-back');
+  const btnLightStudio = getRequiredElement<HTMLButtonElement>('btn-light-studio');
+  const btnLightOutdoor = getRequiredElement<HTMLButtonElement>('btn-light-outdoor');
+  const btnLightDramatic = getRequiredElement<HTMLButtonElement>('btn-light-dramatic');
+  const sliderLightAzimuth = getRequiredElement<HTMLInputElement>('slider-light-azimuth');
+  const lightAzimuthValue = getRequiredElement<HTMLSpanElement>('light-azimuth-value');
   const btnResetView = getRequiredElement<HTMLButtonElement>('btn-reset-view');
 
   const boundsSummary = getRequiredElement<HTMLDivElement>('bounds-summary');
@@ -317,6 +326,35 @@ function bootstrap(): void {
   bindHeadAngleButton(btnHead3Quarter, '3quarter', '斜め45°');
   bindHeadAngleButton(btnHeadSide, 'side', '側面');
   bindHeadAngleButton(btnHeadBack, 'back', '背面');
+
+  const lightingButtons: Record<LightingPreset, HTMLButtonElement> = {
+    studio: btnLightStudio,
+    outdoor: btnLightOutdoor,
+    dramatic: btnLightDramatic,
+  };
+  const lightingLabels: Record<LightingPreset, string> = {
+    studio: 'スタジオ',
+    outdoor: '屋外',
+    dramatic: 'ドラマ',
+  };
+
+  const applyLightingPreset = (preset: LightingPreset): void => {
+    viewer.setLightingPreset(preset);
+    for (const key of Object.keys(lightingButtons) as LightingPreset[]) {
+      lightingButtons[key].setAttribute('aria-pressed', String(key === preset));
+    }
+    setStatus(`照明プリセットを「${lightingLabels[preset]}」に切り替えました。`, 'neutral');
+  };
+
+  btnLightStudio.addEventListener('click', () => applyLightingPreset('studio'));
+  btnLightOutdoor.addEventListener('click', () => applyLightingPreset('outdoor'));
+  btnLightDramatic.addEventListener('click', () => applyLightingPreset('dramatic'));
+
+  sliderLightAzimuth.addEventListener('input', () => {
+    const deg = Number(sliderLightAzimuth.value);
+    viewer.setKeyLightAzimuth(deg);
+    lightAzimuthValue.textContent = `${Math.round(deg)}°`;
+  });
 
   btnResetView.addEventListener('click', () => {
     viewer.resetView();

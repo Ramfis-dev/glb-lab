@@ -135,8 +135,7 @@ export interface OmegamonMaterialPalette {
   armor_gold: THREE.MeshStandardMaterial;
   armor_black_tape: THREE.MeshStandardMaterial;
   armor_eye_dark: THREE.MeshStandardMaterial;
-  armor_eye_white: THREE.MeshStandardMaterial;
-  armor_eye_iris: THREE.MeshStandardMaterial;
+  armor_eye_ball: THREE.MeshStandardMaterial;
   armor_orange: THREE.MeshStandardMaterial;
   armor_gunmetal: THREE.MeshStandardMaterial;
   armor_silver: THREE.MeshStandardMaterial;
@@ -151,81 +150,87 @@ export function createOmegamonMaterials(): OmegamonMaterialPalette {
   return {
     armor_white: new THREE.MeshStandardMaterial({
       name: 'armor_white',
-      color: 0xf1f4f9,
-      roughness: 0.34,
-      metalness: 0.18,
+      color: 0xf2f5fa,
+      roughness: 0.26,
+      metalness: 0.16,
+      envMapIntensity: 0.95,
     }),
     armor_blue: new THREE.MeshStandardMaterial({
       name: 'armor_blue',
       color: 0x1d5fd6,
-      roughness: 0.32,
+      roughness: 0.30,
       metalness: 0.45,
+      envMapIntensity: 0.95,
     }),
     armor_gold: new THREE.MeshStandardMaterial({
       name: 'armor_gold',
-      color: 0xe5ad28,
-      roughness: 0.28,
-      metalness: 0.65,
+      color: 0xe6ae24,
+      roughness: 0.20,
+      metalness: 0.85,
+      envMapIntensity: 1.65,
     }),
     armor_black_tape: new THREE.MeshStandardMaterial({
       name: 'armor_black_tape',
-      color: 0x202530,
-      roughness: 0.68,
-      metalness: 0.18,
+      color: 0x1e232d,
+      roughness: 0.78,
+      metalness: 0.06,
+      envMapIntensity: 0.20,
     }),
     armor_eye_dark: new THREE.MeshStandardMaterial({
       name: 'armor_eye_dark',
       color: 0x090b10,
-      roughness: 0.92,
+      roughness: 0.95,
+      metalness: 0.0,
+      envMapIntensity: 0.05,
+    }),
+    armor_eye_ball: new THREE.MeshStandardMaterial({
+      name: 'armor_eye_ball',
+      color: 0xffffff,
+      roughness: 0.12,
       metalness: 0.04,
-    }),
-    armor_eye_white: new THREE.MeshStandardMaterial({
-      name: 'armor_eye_white',
-      color: 0xf8fafc,
-      roughness: 0.22,
-      metalness: 0.05,
-    }),
-    armor_eye_iris: new THREE.MeshStandardMaterial({
-      name: 'armor_eye_iris',
-      color: 0x29a8ff,
-      roughness: 0.18,
-      metalness: 0.2,
+      envMapIntensity: 1.35,
     }),
     armor_orange: new THREE.MeshStandardMaterial({
       name: 'armor_orange',
       color: 0xe67e22,
-      roughness: 0.36,
+      roughness: 0.34,
       metalness: 0.38,
+      envMapIntensity: 0.95,
     }),
     armor_gunmetal: new THREE.MeshStandardMaterial({
       name: 'armor_gunmetal',
       color: 0x6b7a90,
-      roughness: 0.28,
-      metalness: 0.78,
+      roughness: 0.26,
+      metalness: 0.82,
+      envMapIntensity: 1.65,
     }),
     armor_silver: new THREE.MeshStandardMaterial({
       name: 'armor_silver',
       color: 0xd4dce8,
-      roughness: 0.22,
-      metalness: 0.85,
+      roughness: 0.20,
+      metalness: 0.88,
+      envMapIntensity: 1.65,
     }),
     armor_jewel: new THREE.MeshStandardMaterial({
       name: 'armor_jewel',
       color: 0x29b6f6,
-      roughness: 0.18,
+      roughness: 0.16,
       metalness: 0.25,
+      envMapIntensity: 1.4,
     }),
     cape_white: new THREE.MeshStandardMaterial({
       name: 'cape_white',
       color: 0xeef1f6,
-      roughness: 0.74,
+      roughness: 0.76,
       metalness: 0.04,
+      envMapIntensity: 0.22,
     }),
     cape_red: new THREE.MeshStandardMaterial({
       name: 'cape_red',
       color: 0xb92b2b,
-      roughness: 0.8,
+      roughness: 0.80,
       metalness: 0.04,
+      envMapIntensity: 0.22,
     }),
   };
 }
