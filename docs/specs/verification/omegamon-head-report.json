@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.0.0",
+  "generator": "scripts/verify-overlay.mjs",
+  "generatedAt": "2027-01-02T01:46:29.510Z",
+  "target": "omegamon-head",
+  "configPath": "docs/specs/verify-configs/omegamon-head.json",
+  "landmarksPath": "docs/specs/landmarks/omegamon-head.json",
+  "model": {
+    "source": "omegamon",
+    "nodeName": "OmegamonRoot",
+    "isolateNode": "HeadGroup",
+    "subdivLevel": 2,
+    "lightingPreset": "studio",
+    "clay": false
+  },
+  "worldRange": {
+    "yMin": 1.68,
+    "yMax": 2,
+    "referenceAxis": "y"
+  },
+  "thresholds": {
+    "primaryViews": [
+      "front",
+      "side",
+      "back"
+    ],
+    "goal": {
+      "minIoU": 0.85,
+      "maxMeanContourErrorPx": 12
+    },
+    "regression": {
+      "rejectDeltaMeanErrorPx": 5,
+      "rejectDeltaIoU": -0.04,
+      "warnDeltaMeanErrorPx": 2,
+      "warnDeltaIoU": -0.015
+    }
+  },
+  "silhouetteGoalReached": false,
+  "recommendation": "Continue adjusting geometry/landmarks on views that have not reached the goal.",
+  "baseline": null,
+  "errors": {
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "outputs": {
+    "reportPath": "docs/specs/verification/omegamon-head-report.json",
+    "overlayPath": "docs/specs/verification/omegamon-head-overlay.png"
+  },
+  "views": {
+    "front": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "evalSize": {
+        "width": 760,
+        "height": 895,
+        "scale": 1,
+        "spanPx": 863
+      },
+      "camera": {
+        "azimuthDeg": 0,
+        "elevationDeg": 0,
+        "target": [
+          0,
+          1.8399999999999999,
+          0
+        ],
+        "frustum": {
+          "left": -0.14072,
+          "right": 0.14109,
+          "top": 0.16593,
+          "bottom": -0.16593
+        }
+      },
+      "goalMet": false,
+      "metrics": {
+        "iou": 0.745,
+        "meanContourErrorPx": 68.63,
+        "p95ContourErrorPx": 278.92,
+        "maxContourErrorPx": 304,
+        "meanContourErrorMm": 25.45,
+        "overflowRatio": 0.1655,
+        "underflowRatio": 0.0895,
+        "pixels": {
+          "intersection": 252402,
+          "union": 338779,
+          "overflow": 56063,
+          "underflow": 30314,
+          "refArea": 282716,
+          "renderArea": 308465
+        },
+        "rows": {
+          "evaluated": 864,
+          "missing": 0,
+          "extra": 0
+        }
+      }
+    },
+    "side": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "evalSize": {
+        "width": 760,
+        "height": 895,
+        "scale": 1,
+        "spanPx": 863
+      },
+      "camera": {
+        "azimuthDeg": -90,
+        "elevationDeg": 0,
+        "target": [
+          0,
+          1.8399999999999999,
+          0
+        ],
+        "frustum": {
+          "left": -0.15917,
+          "right": 0.12264,
+          "top": 0.16593,
+          "bottom": -0.16593
+        }
+      },
+      "goalMet": false,
+      "metrics": {
+        "iou": 0.7548,
+        "meanContourErrorPx": 59.84,
+        "p95ContourErrorPx": 265.35,
+        "maxContourErrorPx": 575,
+        "meanContourErrorMm": 22.19,
+        "overflowRatio": 0.186,
+        "underflowRatio": 0.0593,
+        "pixels": {
+          "intersection": 294114,
+          "union": 389680,
+          "overflow": 72467,
+          "underflow": 23099,
+          "refArea": 317213,
+          "renderArea": 366581
+        },
+        "rows": {
+          "evaluated": 864,
+          "missing": 50,
+          "extra": 0
+        }
+      }
+    },
+    "back": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "evalSize": {
+        "width": 765,
+        "height": 895,
+        "scale": 1,
+        "spanPx": 863
+      },
+      "camera": {
+        "azimuthDeg": 180,
+        "elevationDeg": 0,
+        "target": [
+          0,
+          1.8399999999999999,
+          0
+        ],
+        "frustum": {
+          "left": -0.14387,
+          "right": 0.13979,
+          "top": 0.16593,
+          "bottom": -0.16593
+        }
+      },
+      "goalMet": false,
+      "metrics": {
+        "iou": 0.7513,
+        "meanContourErrorPx": 70.64,
+        "p95ContourErrorPx": 279.17,
+        "maxContourErrorPx": 303,
+        "meanContourErrorMm": 26.19,
+        "overflowRatio": 0.1735,
+        "underflowRatio": 0.0752,
+        "pixels": {
+          "intersection": 246617,
+          "union": 328246,
+          "overflow": 56961,
+          "underflow": 24668,
+          "refArea": 271285,
+          "renderArea": 303578
+        },
+        "rows": {
+          "evaluated": 834,
+          "missing": 1,
+          "extra": 0
+        }
+      }
+    },
+    "3quarter": {
+      "imagePath": "docs/ref/omegamon/head-3quarter.jpg",
+      "evalSize": {
+        "width": 806,
+        "height": 896,
+        "scale": 0.6563,
+        "spanPx": 863
+      },
+      "camera": {
+        "azimuthDeg": -45,
+        "elevationDeg": 0,
+        "target": [
+          0,
+          1.8399999999999999,
+          0
+        ],
+        "frustum": {
+          "left": -0.15039,
+          "right": 0.14844,
+          "top": 0.16608,
+          "bottom": -0.16608
+        }
+      },
+      "goalMet": false,
+      "metrics": {
+        "iou": 0.7554,
+        "meanContourErrorPx": 76.18,
+        "p95ContourErrorPx": 266.42,
+        "maxContourErrorPx": 525,
+        "meanContourErrorMm": 28.25,
+        "overflowRatio": 0.1713,
+        "underflowRatio": 0.0733,
+        "pixels": {
+          "intersection": 265615,
+          "union": 351620,
+          "overflow": 60233,
+          "underflow": 25772,
+          "refArea": 291387,
+          "renderArea": 325848
+        },
+        "rows": {
+          "evaluated": 864,
+          "missing": 1,
+          "extra": 0
+        }
+      }
+    }
+  }
+}

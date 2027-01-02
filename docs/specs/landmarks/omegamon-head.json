@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "target": "omegamon-head",
   "recommendedOutputPath": "docs/specs/landmarks/omegamon-head.json",
-  "updatedAt": "2027-01-01T15:54:00.000Z",
+  "updatedAt": "2027-01-02T01:40:00.000Z",
   "coordinateSystem": {
     "forward": "+Z",
     "up": "+Y",
@@ -110,6 +110,13 @@
           "t": 1,
           "worldY": 2,
           "worldZ": 0.1017
+        },
+        "back": {
+          "px": 2197.4,
+          "py": 240.5,
+          "t": 1.0006,
+          "worldX": 0.0002,
+          "worldY": 2.0002
         }
       },
       "world": {
@@ -212,6 +219,13 @@
           "t": 0.6813,
           "worldY": 1.898,
           "worldZ": -0.0108
+        },
+        "back": {
+          "px": 2199.3,
+          "py": 513.5,
+          "t": 0.6842,
+          "worldX": -0.0005,
+          "worldY": 1.899
         }
       },
       "world": {
@@ -246,6 +260,13 @@
           "t": 0.3847,
           "worldY": 1.8031,
           "worldZ": -0.1065
+        },
+        "back": {
+          "px": 2197.4,
+          "py": 771.3,
+          "t": 0.3855,
+          "worldX": 0.0002,
+          "worldY": 1.8034
         }
       },
       "world": {
@@ -610,29 +631,36 @@
       "edgeType": "sharp",
       "views": {
         "front": {
-          "px": 781,
-          "py": 893,
-          "t": 0.2445,
-          "worldX": 0.1081,
-          "worldY": 1.7582
+          "px": 752.2,
+          "py": 946.9,
+          "t": 0.182,
+          "worldX": 0.0974,
+          "worldY": 1.7383
         },
         "side": {
-          "px": 1165,
-          "py": 893,
-          "t": 0.2445,
-          "worldY": 1.7582,
-          "worldZ": -0.0794
+          "px": 1164.5,
+          "py": 948.8,
+          "t": 0.1798,
+          "worldY": 1.7375,
+          "worldZ": -0.0796
+        },
+        "back": {
+          "px": 1901.5,
+          "py": 946.9,
+          "t": 0.182,
+          "worldX": 0.1099,
+          "worldY": 1.7383
         }
       },
       "world": {
-        "x": 0.1081,
-        "y": 1.7582,
-        "z": -0.0794
+        "x": 0.0974,
+        "y": 1.7375,
+        "z": -0.0796
       },
       "yDiscrepancy": {
-        "deltaWorldY": 0,
-        "deltaMm": 0,
-        "deltaPx": 0,
+        "deltaWorldY": 0.0008,
+        "deltaMm": 0.8,
+        "deltaPx": 1.9,
         "warning": false
       }
     },
@@ -656,6 +684,13 @@
           "t": 0.2654,
           "worldY": 1.7649,
           "worldZ": -0.1354
+        },
+        "back": {
+          "px": 2199.3,
+          "py": 874.4,
+          "t": 0.266,
+          "worldX": -0.0005,
+          "worldY": 1.7651
         }
       },
       "world": {

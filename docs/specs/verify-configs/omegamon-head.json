@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.0.0",
+  "target": "omegamon-head",
+  "outputReportPath": "docs/specs/verification/omegamon-head-report.json",
+  "outputOverlayPath": "docs/specs/verification/omegamon-head-overlay.png",
+  "landmarksPath": "docs/specs/landmarks/omegamon-head.json",
+  "model": {
+    "builtinSource": "omegamon",
+    "isolateNode": "HeadGroup",
+    "subdivLevel": 2,
+    "lightingPreset": "studio",
+    "clay": false
+  },
+  "worldRange": {
+    "yMin": 1.68,
+    "yMax": 2.0,
+    "referenceAxis": "y"
+  },
+  "evalScale": {
+    "targetSpanPx": 863
+  },
+  "layout": "grid2x2",
+  "background": {
+    "rgb": [243, 243, 238],
+    "colorThreshold": 20,
+    "guidelineFilter": {
+      "enabled": true,
+      "maxVerticalThicknessPx": 5,
+      "maxSaturation": 18,
+      "minLuma": 145
+    },
+    "minComponentAreaPx": 200,
+    "floodFillBorders": ["top", "left", "right"]
+  },
+  "thresholds": {
+    "primaryViews": ["front", "side", "back"],
+    "goal": {
+      "minIoU": 0.85,
+      "maxMeanContourErrorPx": 12.0
+    },
+    "regression": {
+      "rejectDeltaMeanErrorPx": 5.0,
+      "rejectDeltaIoU": -0.04,
+      "warnDeltaMeanErrorPx": 2.0,
+      "warnDeltaIoU": -0.015
+    }
+  },
+  "views": {
+    "front": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "crop": { "x": 110, "y": 225, "width": 760, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "centerRefPx": 489.5,
+      "camera": { "azimuthDeg": 0, "elevationDeg": 0 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_left",
+          "points": [
+            [110, 979],
+            [322, 979],
+            [319, 1020],
+            [307, 1058],
+            [296, 1068],
+            [338, 1110],
+            [110, 1110]
+          ]
+        },
+        {
+          "type": "polygon",
+          "label": "collar_right",
+          "points": [
+            [657, 979],
+            [870, 979],
+            [870, 1110],
+            [641, 1110],
+            [683, 1068],
+            [672, 1058],
+            [660, 1020]
+          ]
+        }
+      ]
+    },
+    "side": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "crop": { "x": 950, "y": 225, "width": 760, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "centerRefPx": 1379.25,
+      "facing": "+x",
+      "camera": { "azimuthDeg": -90, "elevationDeg": 0 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_back",
+          "points": [
+            [950, 972],
+            [1142, 972],
+            [1132, 1005],
+            [1130, 1020],
+            [1374, 1110],
+            [950, 1110]
+          ]
+        }
+      ]
+    },
+    "back": {
+      "imagePath": "docs/ref/omegamon/head-3view.jpg",
+      "crop": { "x": 1810, "y": 225, "width": 765, "height": 895 },
+      "measureYRange": { "top": 241, "bottom": 1104 },
+      "centerRefPx": 2198,
+      "camera": { "azimuthDeg": 180, "elevationDeg": 0 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_back_u",
+          "points": [
+            [1810, 982],
+            [2029, 982],
+            [2027, 1025],
+            [2014, 1055],
+            [2135, 1075],
+            [2260, 1075],
+            [2382, 1055],
+            [2369, 1025],
+            [2367, 982],
+            [2575, 982],
+            [2575, 1120],
+            [1810, 1120]
+          ]
+        }
+      ]
+    },
+    "3quarter": {
+      "imagePath": "docs/ref/omegamon/head-3quarter.jpg",
+      "crop": { "x": 250, "y": 310, "width": 1228, "height": 1365 },
+      "measureYRange": { "top": 335, "bottom": 1650 },
+      "centerRefPx": 868,
+      "camera": { "azimuthDeg": -45, "elevationDeg": 0 },
+      "excludeRegions": [
+        {
+          "type": "polygon",
+          "label": "collar_left",
+          "points": [
+            [250, 1442],
+            [582, 1442],
+            [592, 1500],
+            [610, 1550],
+            [680, 1600],
+            [760, 1640],
+            [855, 1675],
+            [250, 1675]
+          ]
+        },
+        {
+          "type": "polygon",
+          "label": "collar_right",
+          "points": [
+            [1166, 1500],
+            [1158, 1525],
+            [1140, 1560],
+            [1126, 1600],
+            [1114, 1645],
+            [1114, 1675],
+            [1478, 1675],
+            [1478, 1500]
+          ]
+        }
+      ]
+    }
+  }
+}

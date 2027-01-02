@@ -21,7 +21,7 @@ interface CameraState {
   target: THREE.Vector3;
 }
 
-interface LightingPresetConfig {
+export interface LightingPresetConfig {
   background: number;
   exposure: number;
   envIntensity: number;
@@ -39,7 +39,7 @@ interface LightingPresetConfig {
   rimPos: [number, number, number];
 }
 
-const LIGHTING_PRESETS: Record<LightingPreset, LightingPresetConfig> = {
+export const LIGHTING_PRESETS: Record<LightingPreset, LightingPresetConfig> = {
   studio: {
     background: 0x131720,
     exposure: 0.96,
@@ -93,9 +93,9 @@ const LIGHTING_PRESETS: Record<LightingPreset, LightingPresetConfig> = {
   },
 };
 
-const KEY_LIGHT_RADIUS = 5.5;
+export const KEY_LIGHT_RADIUS = 5.5;
 
-function resolveEnvMapIntensity(material: THREE.Material): number | null {
+export function resolveEnvMapIntensity(material: THREE.Material): number | null {
   const name = material.name;
   if (
     name === 'armor_gold' ||

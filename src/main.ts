@@ -4,6 +4,7 @@ import { buildSphereModel } from './builders/sphere';
 import { exportObjectToGlb, triggerBlobDownload } from './glb/exporter';
 import { loadGlbFromFile } from './glb/loader';
 import { LandmarkPickerApp } from './landmarks/LandmarkPickerApp';
+import { CaptureApp } from './viewer/CaptureApp';
 import {
   SceneViewer,
   type HeadViewAngle,
@@ -13,7 +14,7 @@ import type { SubdivLevel } from './geometry/subdivision';
 import type { ModelInspection } from './viewer/inspect';
 
 type SourceKind = 'sphere' | 'omegamon-stub' | 'imported';
-type AppMode = 'viewer' | 'landmark';
+type AppMode = 'viewer' | 'landmark' | 'capture';
 
 function getRequiredElement<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -51,13 +52,16 @@ function createStatCell(label: string, value: string): HTMLDivElement {
 
 function getInitialModeFromUrl(): AppMode {
   const params = new URLSearchParams(window.location.search);
-  return params.get('mode') === 'landmark' ? 'landmark' : 'viewer';
+  const rawMode = params.get('mode');
+  if (rawMode === 'capture') return 'capture';
+  if (rawMode === 'landmark') return 'landmark';
+  return 'viewer';
 }
 
 function syncUrlMode(mode: AppMode): void {
   const url = new URL(window.location.href);
-  if (mode === 'landmark') {
-    url.searchParams.set('mode', 'landmark');
+  if (mode === 'landmark' || mode === 'capture') {
+    url.searchParams.set('mode', mode);
   } else {
     url.searchParams.delete('mode');
   }
@@ -65,13 +69,25 @@ function syncUrlMode(mode: AppMode): void {
 }
 
 function bootstrap(): void {
-  const btnModeViewer = getRequiredElement<HTMLButtonElement>('btn-mode-viewer');
-  const btnModeLandmark = getRequiredElement<HTMLButtonElement>('btn-mode-landmark');
   const viewerStage = getRequiredElement<HTMLElement>('viewer-stage');
   const landmarkStage = getRequiredElement<HTMLElement>('landmark-stage');
-  const dropOverlay = getRequiredElement<HTMLDivElement>('drop-overlay');
 
   let activeMode: AppMode = getInitialModeFromUrl();
+  if (activeMode === 'capture') {
+    document.body.classList.add('capture-mode');
+    viewerStage.hidden = false;
+    landmarkStage.hidden = true;
+    const viewport = getRequiredElement<HTMLDivElement>('viewport');
+    const captureApp = new CaptureApp(viewport);
+    window.addEventListener('beforeunload', () => {
+      captureApp.dispose();
+    });
+    return;
+  }
+
+  const btnModeViewer = getRequiredElement<HTMLButtonElement>('btn-mode-viewer');
+  const btnModeLandmark = getRequiredElement<HTMLButtonElement>('btn-mode-landmark');
+  const dropOverlay = getRequiredElement<HTMLDivElement>('drop-overlay');
   let viewer: SceneViewer | null = null;
   let viewerInitialized = false;
   let landmarkApp: LandmarkPickerApp | null = null;

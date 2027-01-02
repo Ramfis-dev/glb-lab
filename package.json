@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "measure": "node scripts/measure-silhouette.mjs"
+    "measure": "node scripts/measure-silhouette.mjs",
+    "verify:overlay": "node scripts/verify-overlay.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
@@ -17,6 +18,7 @@
     "@types/three": "^0.188.0",
     "jpeg-js": "^0.4.4",
     "pngjs": "^7.0.0",
+    "puppeteer-core": "^26.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

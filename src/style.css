@@ -1501,3 +1501,17 @@ body {
     display: none;
   }
 }
+
+body.capture-mode,
+body.capture-mode #app,
+body.capture-mode #viewer-stage,
+body.capture-mode #viewport {
+  background: transparent !important;
+}
+
+body.capture-mode #app-nav,
+body.capture-mode #hud,
+body.capture-mode #drop-overlay,
+body.capture-mode #landmark-stage {
+  display: none !important;
+}
