@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "generator": "scripts/verify-overlay.mjs",
-  "generatedAt": "2027-01-02T01:46:29.510Z",
+  "generatedAt": "2027-01-02T02:22:46.574Z",
   "target": "omegamon-head",
   "configPath": "docs/specs/verify-configs/omegamon-head.json",
   "landmarksPath": "docs/specs/landmarks/omegamon-head.json",
@@ -35,9 +35,50 @@
       "warnDeltaIoU": -0.015
     }
   },
-  "silhouetteGoalReached": false,
-  "recommendation": "Continue adjusting geometry/landmarks on views that have not reached the goal.",
-  "baseline": null,
+  "silhouetteGoalReached": true,
+  "recommendation": "Primary views reached the silhouette goal; stop 2D turnaround matching and proceed to 3D visual finishing.",
+  "baseline": {
+    "baselinePath": "docs/specs/verification/omegamon-head-report.json",
+    "verdict": "WARN",
+    "rejectedViews": [],
+    "warnedViews": [
+      {
+        "view": "3quarter",
+        "deltaIoU": -0.017,
+        "deltaMeanErrorPx": -16.75
+      }
+    ],
+    "comparisons": {
+      "front": {
+        "status": "IMPROVED",
+        "prevIoU": 0.745,
+        "prevMeanErrorPx": 68.63,
+        "deltaIoU": 0.2236,
+        "deltaMeanErrorPx": -62.47
+      },
+      "side": {
+        "status": "IMPROVED",
+        "prevIoU": 0.7548,
+        "prevMeanErrorPx": 59.84,
+        "deltaIoU": 0.1984,
+        "deltaMeanErrorPx": -53.4
+      },
+      "back": {
+        "status": "IMPROVED",
+        "prevIoU": 0.7513,
+        "prevMeanErrorPx": 70.64,
+        "deltaIoU": 0.2041,
+        "deltaMeanErrorPx": -62.53
+      },
+      "3quarter": {
+        "status": "WARN",
+        "prevIoU": 0.7554,
+        "prevMeanErrorPx": 76.18,
+        "deltaIoU": -0.017,
+        "deltaMeanErrorPx": -16.75
+      }
+    }
+  },
   "errors": {
     "consoleErrors": [],
     "pageErrors": []
@@ -70,28 +111,35 @@
           "bottom": -0.16593
         }
       },
-      "goalMet": false,
+      "goalMet": true,
       "metrics": {
-        "iou": 0.745,
-        "meanContourErrorPx": 68.63,
-        "p95ContourErrorPx": 278.92,
-        "maxContourErrorPx": 304,
-        "meanContourErrorMm": 25.45,
-        "overflowRatio": 0.1655,
-        "underflowRatio": 0.0895,
+        "iou": 0.9686,
+        "meanContourErrorPx": 6.16,
+        "p95ContourErrorPx": 12.5,
+        "maxContourErrorPx": 311,
+        "meanContourErrorMm": 2.28,
+        "overflowRatio": 0.012,
+        "underflowRatio": 0.0194,
         "pixels": {
-          "intersection": 252402,
-          "union": 338779,
-          "overflow": 56063,
-          "underflow": 30314,
+          "intersection": 277157,
+          "union": 286147,
+          "overflow": 3431,
+          "underflow": 5559,
           "refArea": 282716,
-          "renderArea": 308465
+          "renderArea": 280588
         },
         "rows": {
           "evaluated": 864,
           "missing": 0,
           "extra": 0
         }
+      },
+      "baselineComparison": {
+        "status": "IMPROVED",
+        "prevIoU": 0.745,
+        "prevMeanErrorPx": 68.63,
+        "deltaIoU": 0.2236,
+        "deltaMeanErrorPx": -62.47
       }
     },
     "side": {
@@ -117,28 +165,35 @@
           "bottom": -0.16593
         }
       },
-      "goalMet": false,
+      "goalMet": true,
       "metrics": {
-        "iou": 0.7548,
-        "meanContourErrorPx": 59.84,
-        "p95ContourErrorPx": 265.35,
-        "maxContourErrorPx": 575,
-        "meanContourErrorMm": 22.19,
-        "overflowRatio": 0.186,
-        "underflowRatio": 0.0593,
+        "iou": 0.9532,
+        "meanContourErrorPx": 6.44,
+        "p95ContourErrorPx": 11.92,
+        "maxContourErrorPx": 577,
+        "meanContourErrorMm": 2.39,
+        "overflowRatio": 0.0118,
+        "underflowRatio": 0.035,
         "pixels": {
-          "intersection": 294114,
-          "union": 389680,
-          "overflow": 72467,
-          "underflow": 23099,
+          "intersection": 305987,
+          "union": 321010,
+          "overflow": 3797,
+          "underflow": 11226,
           "refArea": 317213,
-          "renderArea": 366581
+          "renderArea": 309784
         },
         "rows": {
           "evaluated": 864,
-          "missing": 50,
+          "missing": 0,
           "extra": 0
         }
+      },
+      "baselineComparison": {
+        "status": "IMPROVED",
+        "prevIoU": 0.7548,
+        "prevMeanErrorPx": 59.84,
+        "deltaIoU": 0.1984,
+        "deltaMeanErrorPx": -53.4
       }
     },
     "back": {
@@ -164,28 +219,35 @@
           "bottom": -0.16593
         }
       },
-      "goalMet": false,
+      "goalMet": true,
       "metrics": {
-        "iou": 0.7513,
-        "meanContourErrorPx": 70.64,
-        "p95ContourErrorPx": 279.17,
-        "maxContourErrorPx": 303,
-        "meanContourErrorMm": 26.19,
-        "overflowRatio": 0.1735,
-        "underflowRatio": 0.0752,
+        "iou": 0.9554,
+        "meanContourErrorPx": 8.11,
+        "p95ContourErrorPx": 27.67,
+        "maxContourErrorPx": 310,
+        "meanContourErrorMm": 3.01,
+        "overflowRatio": 0.0167,
+        "underflowRatio": 0.0279,
         "pixels": {
-          "intersection": 246617,
-          "union": 328246,
-          "overflow": 56961,
-          "underflow": 24668,
+          "intersection": 263596,
+          "union": 275905,
+          "overflow": 4620,
+          "underflow": 7689,
           "refArea": 271285,
-          "renderArea": 303578
+          "renderArea": 268216
         },
         "rows": {
           "evaluated": 834,
-          "missing": 1,
+          "missing": 0,
           "extra": 0
         }
+      },
+      "baselineComparison": {
+        "status": "IMPROVED",
+        "prevIoU": 0.7513,
+        "prevMeanErrorPx": 70.64,
+        "deltaIoU": 0.2041,
+        "deltaMeanErrorPx": -62.53
       }
     },
     "3quarter": {
@@ -213,26 +275,33 @@
       },
       "goalMet": false,
       "metrics": {
-        "iou": 0.7554,
-        "meanContourErrorPx": 76.18,
-        "p95ContourErrorPx": 266.42,
-        "maxContourErrorPx": 525,
-        "meanContourErrorMm": 28.25,
-        "overflowRatio": 0.1713,
-        "underflowRatio": 0.0733,
+        "iou": 0.7384,
+        "meanContourErrorPx": 59.43,
+        "p95ContourErrorPx": 178,
+        "maxContourErrorPx": 523,
+        "meanContourErrorMm": 22.04,
+        "overflowRatio": 0.1256,
+        "underflowRatio": 0.136,
         "pixels": {
-          "intersection": 265615,
-          "union": 351620,
-          "overflow": 60233,
-          "underflow": 25772,
+          "intersection": 246062,
+          "union": 333248,
+          "overflow": 41861,
+          "underflow": 45325,
           "refArea": 291387,
-          "renderArea": 325848
+          "renderArea": 287923
         },
         "rows": {
           "evaluated": 864,
           "missing": 1,
           "extra": 0
         }
+      },
+      "baselineComparison": {
+        "status": "WARN",
+        "prevIoU": 0.7554,
+        "prevMeanErrorPx": 76.18,
+        "deltaIoU": -0.017,
+        "deltaMeanErrorPx": -16.75
       }
     }
   }

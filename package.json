@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "measure": "node scripts/measure-silhouette.mjs",
-    "verify:overlay": "node scripts/verify-overlay.mjs"
+    "verify:overlay": "node scripts/verify-overlay.mjs",
+    "verify:glb": "node scripts/verify-glb.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

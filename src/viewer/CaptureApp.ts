@@ -7,6 +7,8 @@ import {
   DEFAULT_SUBDIV_LEVEL,
   type SubdivLevel,
 } from '../geometry/subdivision';
+import { auditObject3D, type GlbAuditResult } from '../geometry/hardSurface';
+import { exportObjectToGlb } from '../glb/exporter';
 import { loadGlbFromFile } from '../glb/loader';
 import { disposeObject3D } from './inspect';
 import {
@@ -52,6 +54,9 @@ export interface CaptureWindowApi {
   configureView: (config: CaptureViewConfig) => void;
   renderFrame: () => void;
   capturePngDataUrl: () => string;
+  exportGlbBase64: () => Promise<string>;
+  auditActiveModel: (maxHeadTriangles?: number) => GlbAuditResult;
+  getHeadTopologyMeta: () => Record<string, unknown> | null;
   getModelInfo: () => {
     hasModel: boolean;
     rootName: string | null;
@@ -66,6 +71,15 @@ declare global {
   interface Window {
     __GLB_LAB_CAPTURE__?: CaptureWindowApi;
   }
+}
+
+function uint8ArrayToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return window.btoa(binary);
 }
 
 function base64ToUint8Array(base64: string): Uint8Array {
@@ -365,6 +379,39 @@ export class CaptureApp {
     this.renderer.domElement.remove();
   }
 
+  public async exportGlbBase64(): Promise<string> {
+    if (!this.activeModel) {
+      throw new Error('No active model to export.');
+    }
+    const wasClay = this.clayModeEnabled;
+    if (wasClay) {
+      this.restoreOriginalMaterials(this.activeModel);
+    }
+    try {
+      const blob = await exportObjectToGlb(this.activeModel);
+      const buffer = await blob.arrayBuffer();
+      return uint8ArrayToBase64(new Uint8Array(buffer));
+    } finally {
+      if (wasClay && this.activeModel) {
+        this.applyClayMaterials(this.activeModel);
+      }
+    }
+  }
+
+  public auditActiveModel(maxHeadTriangles = 4000): GlbAuditResult {
+    if (!this.activeModel) {
+      throw new Error('No active model to audit.');
+    }
+    return auditObject3D(this.activeModel, { maxHeadTriangles });
+  }
+
+  public getHeadTopologyMeta(): Record<string, unknown> | null {
+    if (!this.activeModel) return null;
+    const head = this.activeModel.getObjectByName('HeadGroup');
+    if (!head || !head.userData) return null;
+    return { ...head.userData };
+  }
+
   private exposeWindowApi(): void {
     window.__GLB_LAB_CAPTURE__ = {
       ready: true,
@@ -373,6 +420,9 @@ export class CaptureApp {
       configureView: (config) => this.configureView(config),
       renderFrame: () => this.renderFrame(),
       capturePngDataUrl: () => this.capturePngDataUrl(),
+      exportGlbBase64: () => this.exportGlbBase64(),
+      auditActiveModel: (maxHeadTriangles) => this.auditActiveModel(maxHeadTriangles),
+      getHeadTopologyMeta: () => this.getHeadTopologyMeta(),
       getModelInfo: () => ({
         hasModel: this.activeModel !== null,
         rootName: this.activeModel ? this.activeModel.name : null,
